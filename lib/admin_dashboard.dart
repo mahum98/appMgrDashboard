@@ -1,3 +1,4 @@
+import 'package:appmgr_dashboard/message.dart';
 import 'package:appmgr_dashboard/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -92,7 +93,7 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
     if (!mounted) return;
     try {
       // Update the club's status in the clubs collection to 'activated'
-      await _firestore.collection('clubs').doc(clubId).update({'status': 'activated'});
+      await _firestore.collection('clubs').doc(clubId).update({'status': 'active'});
 
       // Optionally, update or delete the request in clubCreationRequests
       await _firestore.collection('clubCreationRequests').doc(requestId).update({'status': 'approved'});
@@ -160,30 +161,61 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
       final currentUserId = _auth.currentUser?.uid ?? 'admin';
       final senderName = (await _firestore.collection('appManagers').doc(currentUserId).get()).data()?['managerName'] ?? 'Admin';
 
-      final chatDocRef = _firestore.collection('chats').doc(userId);
-      final chatDoc = await chatDocRef.get();
+      // Verify the sender is App Manager
+      final isAppManager = (await _firestore.collection('appManagers').doc(currentUserId).get()).exists;
+      if (!isAppManager) {
+        if (mounted) _showSnackBar('Only App Managers can send messages.');
+        return;
+      }
 
-      if (!chatDoc.exists) {
+      // Use auto-generated ids
+      final chatDocRef = _firestore.collection('chats').doc();
+      final chatId = chatDocRef.id;
+
+      // Check if the chat document exists for this participant pair using a single arrayContains
+      final existingChats = await _firestore
+          .collection('chats')
+          .where('participants', arrayContains: currentUserId)
+          .get();
+
+      DocumentReference finalChatDocRef = chatDocRef; // Default to new chat reference
+
+      // Look for an existing chat
+      bool chatExists = false;
+      for (var doc in existingChats.docs) {
+        final participants = (doc.data() as Map<String, dynamic>)['participants'] as List<dynamic>;
+        if (participants.contains(userId)) {
+          finalChatDocRef = _firestore.collection('chats').doc(doc.id);
+          chatExists = true;
+          break;
+        }
+      }
+
+      if (!chatExists) {
+        // Create a new chat
         await chatDocRef.set({
-          'chatID': userId,
           'createdAt': FieldValue.serverTimestamp(),
-          'participants': [currentUserId, userId],
+          'participants': [currentUserId, userId]..sort(),
         });
       }
-      final messageDocRef = chatDocRef.collection('messages').doc();
-      await messageDocRef.set({
-        'senderID': currentUserId,
-        'senderName': senderName,
-        'text': message,
-        'timestamp': FieldValue.serverTimestamp(),
-      });
+
+      final messageDocRef = finalChatDocRef.collection('messages').doc();
+      final textMessage = TextMessage(
+        msgId: messageDocRef.id,
+        senderId: currentUserId,
+        senderName: 'App Manager-$senderName',
+        text: message,
+        timestamp: DateTime.now(),
+      );
+
+      await messageDocRef.set(textMessage.toFirestore());
 
       if (mounted) _showSnackBar('Message sent successfully');
+      _issueWarning(userId, 'Warning');
     } catch (e) {
       if (mounted) _showSnackBar('Error sending message: $e');
     }
   }
-
   Future<void> _sendMessageToClubMembers(String clubId, String message) async {
     if (!mounted) return;
     try {
@@ -691,19 +723,10 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
                             ),
                             const SizedBox(width: 8),
                             ElevatedButton(
-                              onPressed: () => _issueWarning(user.id, 'Inappropriate behavior'),
-                              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-                              child: Text(
-                                'Warn',
-                                style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            ElevatedButton(
                               onPressed: () => _showMessageDialog(context, user.id),
                               style: ElevatedButton.styleFrom(backgroundColor: AppTheme.accentColor),
                               child: Text(
-                                'Message',
+                                'Send Message',
                                 style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),
                               ),
                             ),
@@ -1702,7 +1725,7 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
                                   style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),
                                 ),
                               )
-                            else if (status == 'activated')
+                            else if (status == 'active')
                               ElevatedButton(
                                 onPressed: () => _deactivateClub(club.id),
                                 style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -1726,7 +1749,7 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
                                 onPressed: () => _showWarningDialog(context, club.id),
                                 style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
                                 child: Text(
-                                  'Warn',
+                                  'Send Warning',
                                   style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),
                                 ),
                               ),
@@ -1735,7 +1758,7 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
                                 onPressed: () => _showMessageToClubMembersDialog(context, club.id),
                                 style: ElevatedButton.styleFrom(backgroundColor: AppTheme.accentColor),
                                 child: Text(
-                                  'Message',
+                                  'Message Club Admin',
                                   style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),
                                 ),
                               ),
