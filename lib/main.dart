@@ -46,7 +46,7 @@ class AuthWrapper extends StatelessWidget {
         }
         if (snapshot.hasData) {
           // User is authenticated, show AdminDashboard
-          return const AdminDashboard();
+          return AdminDashboard();
         } else {
           // User is not authenticated, show LoginScreen
           return LoginScreen();
