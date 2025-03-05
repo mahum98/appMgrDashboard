@@ -40,7 +40,7 @@ class _UserInformationPageState extends State<UserInformationPage> {
             const SizedBox(height: 20),
             _buildAdminMessages(),
             const SizedBox(height: 20),
-            _buildUserRequests(),
+           // _buildUserRequests(),
           ],
         ),
       ),
@@ -291,59 +291,59 @@ class _UserInformationPageState extends State<UserInformationPage> {
     );
   }
 
-  Widget _buildUserRequests() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('User Requests', style: Theme.of(context).textTheme.headlineSmall),
-        StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('userRequests')
-              .where('userId', isEqualTo: widget.userId)
-              .orderBy('timestamp', descending: true)
-              .snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Text('Error loading requests: ${snapshot.error}',
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.red));
-            }
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-
-            final requests = snapshot.data!.docs;
-            if (requests.isEmpty) {
-              return Text('No requests found.',
-                  style: Theme.of(context).textTheme.bodyMedium);
-            }
-
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columns: [
-                  DataColumn(label: Text('Request Type', style: Theme.of(context).textTheme.headlineSmall)),
-                  DataColumn(label: Text('Description', style: Theme.of(context).textTheme.headlineSmall)),
-                  DataColumn(label: Text('Status', style: Theme.of(context).textTheme.headlineSmall)),
-                  DataColumn(label: Text('Submitted', style: Theme.of(context).textTheme.headlineSmall)),
-                ],
-                rows: requests.map((request) {
-                  final data = request.data() as Map<String, dynamic>;
-                  final timestamp = (data['timestamp'] as Timestamp).toDate();
-                  final status = data['status'] ?? 'pending';
-
-                  return DataRow(cells: [
-                    DataCell(Text(data['requestType'] ?? 'N/A',
-                        style: Theme.of(context).textTheme.bodyMedium)),
-                    DataCell(Text(data['description'] ?? 'N/A',
-                        style: Theme.of(context).textTheme.bodyMedium)),
-                    DataCell(Text(status, style: Theme.of(context).textTheme.bodyMedium)),
-                    DataCell(Text(DateFormat('yyyy-MM-dd HH:mm').format(timestamp),
-                        style: Theme.of(context).textTheme.bodyMedium)),
-                  ]);
-                }).toList(),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
+  // Widget _buildUserRequests() {
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       Text('User Requests', style: Theme.of(context).textTheme.headlineSmall),
+  //       StreamBuilder<QuerySnapshot>(
+  //         stream: FirebaseFirestore.instance
+  //             .collection('userRequests')
+  //             .where('userId', isEqualTo: widget.userId)
+  //             .orderBy('timestamp', descending: true)
+  //             .snapshots(),
+  //         builder: (context, snapshot) {
+  //           if (snapshot.hasError) {
+  //             return Text('Error loading requests: ${snapshot.error}',
+  //                 style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.red));
+  //           }
+  //           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+  //
+  //           final requests = snapshot.data!.docs;
+  //           if (requests.isEmpty) {
+  //             return Text('No requests found.',
+  //                 style: Theme.of(context).textTheme.bodyMedium);
+  //           }
+  //
+  //           return SingleChildScrollView(
+  //             scrollDirection: Axis.horizontal,
+  //             child: DataTable(
+  //               columns: [
+  //                 DataColumn(label: Text('Request Type', style: Theme.of(context).textTheme.headlineSmall)),
+  //                 DataColumn(label: Text('Description', style: Theme.of(context).textTheme.headlineSmall)),
+  //                 DataColumn(label: Text('Status', style: Theme.of(context).textTheme.headlineSmall)),
+  //                 DataColumn(label: Text('Submitted', style: Theme.of(context).textTheme.headlineSmall)),
+  //               ],
+  //               rows: requests.map((request) {
+  //                 final data = request.data() as Map<String, dynamic>;
+  //                 final timestamp = (data['timestamp'] as Timestamp).toDate();
+  //                 final status = data['status'] ?? 'pending';
+  //
+  //                 return DataRow(cells: [
+  //                   DataCell(Text(data['requestType'] ?? 'N/A',
+  //                       style: Theme.of(context).textTheme.bodyMedium)),
+  //                   DataCell(Text(data['description'] ?? 'N/A',
+  //                       style: Theme.of(context).textTheme.bodyMedium)),
+  //                   DataCell(Text(status, style: Theme.of(context).textTheme.bodyMedium)),
+  //                   DataCell(Text(DateFormat('yyyy-MM-dd HH:mm').format(timestamp),
+  //                       style: Theme.of(context).textTheme.bodyMedium)),
+  //                 ]);
+  //               }).toList(),
+  //             ),
+  //           );
+  //         },
+  //       ),
+  //     ],
+  //   );
+  // }
 }

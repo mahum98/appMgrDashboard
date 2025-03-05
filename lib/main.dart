@@ -1,10 +1,10 @@
 import 'package:appmgr_dashboard/admin_dashboard.dart';
-import 'package:appmgr_dashboard/login_screen.dart';
+import 'package:appmgr_dashboard/auth/login_screen.dart';
 import 'package:appmgr_dashboard/theme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart'; // Ensure this file exists
+import 'auth/firebase_options.dart'; // Ensure this file exists
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
