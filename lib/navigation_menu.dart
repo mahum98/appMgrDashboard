@@ -29,12 +29,12 @@ class NavigationMenu extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               decoration: BoxDecoration(
-                border: Border(),
+                border: Border(bottom: BorderSide(color: Theme.of(context).dividerTheme.color!)),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                    backgroundColor: Theme.of(context).colorScheme.primary.withAlpha(51), // Use withAlpha
                     radius: 24,
                     child: Icon(Icons.person, color: Theme.of(context).colorScheme.primary),
                   ),
@@ -70,8 +70,8 @@ class NavigationMenu extends StatelessWidget {
                 _buildNavItem(Icons.bar_chart_outlined, 'Reports', 5, context, showLabels),
                 _buildNavItem(Icons.groups_outlined, 'Clubs', 6, context, showLabels),
                 const Divider(height: 32),
-                _buildNavItem(Icons.help_outline, 'Help', 7, context, showLabels),
-                _buildNavItem(Icons.info_outline, 'About', 8, context, showLabels),
+                _buildNavItem(Icons.settings_outlined, 'Settings', 7, context, showLabels), // Replaced "About" with "Settings"
+                _buildNavItem(Icons.help_outline, 'Help', 8, context, showLabels),
               ],
             ),
           ),
@@ -99,7 +99,7 @@ class NavigationMenu extends StatelessWidget {
                 icon,
                 color: isSelected
                     ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    : Theme.of(context).colorScheme.onSurface.withAlpha(179), // Use withAlpha
                 size: 22,
               ),
               if (showLabels) ...[
@@ -110,7 +110,7 @@ class NavigationMenu extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: isSelected
                           ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                          : Theme.of(context).colorScheme.onSurface.withAlpha(204), // Use withAlpha
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
@@ -132,6 +132,3 @@ class NavigationMenu extends StatelessWidget {
     );
   }
 }
-
-// Helper to create a border (since `Border.custom` isn't valid)
-Border custom(Color? color) => Border(bottom: BorderSide(color: color ?? Colors.grey));

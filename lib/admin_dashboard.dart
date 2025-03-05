@@ -1,8 +1,8 @@
-import 'package:appmgr_dashboard/auth/login_screen.dart';
 import 'package:appmgr_dashboard/sections/settings_section.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'auth/login_screen.dart';
 import 'navigation_menu.dart';
 import 'sections/home_section.dart';
 import 'sections/users_section.dart';
@@ -111,16 +111,12 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
       backgroundColor: AppTheme.primaryColor,
       foregroundColor: Colors.white,
       actions: [
-        IconButton(
-          icon: const Icon(Icons.notifications_outlined),
-          tooltip: 'Notifications',
-          onPressed: () {},
-        ),
-        IconButton(
-          icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Settings',
-          onPressed: () => SettingsDialog.show(context, _auth, _firestore, _showSnackBar),
-        ),
+        // IconButton(
+        //   icon: const Icon(Icons.notifications_outlined),
+        //   tooltip: 'Notifications',
+        //   onPressed: () {},
+        // ),
+
         IconButton(
           icon: const Icon(Icons.logout_outlined),
           tooltip: 'Logout',
@@ -150,7 +146,9 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
         managerName: managerName,
         sidebarWidth: sidebarWidth,
         onItemSelected: (index) {
-          if (mounted) setState(() => _selectedIndex = index);
+          if (mounted) {
+            setState(() => _selectedIndex = index);
+          }
         },
       ),
     );
@@ -183,17 +181,21 @@ class _AdminDashboardState extends State<AdminDashboard> with TickerProviderStat
       case 0:
         return HomeSection(managerName: managerName);
       case 1:
-        return UsersSection(onShowSnackBar: _showSnackBar); // No change needed here, as _showSnackBar matches
+        return UsersSection(onShowSnackBar: _showSnackBar);
       case 2:
-        return CalendarSection(onShowSnackBar: _showSnackBar); // No change needed here
+        return CalendarSection(onShowSnackBar: _showSnackBar);
       case 3:
-        return RequestsSection(tabController: _tabController, onShowSnackBar: _showSnackBar); // No change needed here
+        return RequestsSection(tabController: _tabController, onShowSnackBar: _showSnackBar);
       case 4:
         return EventsSection(tabController: _eventsTabController);
       case 5:
-        return ReportsSection(onShowSnackBar: _showSnackBar); // No change needed here
+        return ReportsSection(onShowSnackBar: _showSnackBar);
       case 6:
-        return ClubsSection(onShowSnackBar: _showSnackBar); // No change needed here
+        return ClubsSection(onShowSnackBar: _showSnackBar);
+      case 7: // Settings (replacing About)
+        return SettingsPage(onShowSnackBar: _showSnackBar);
+      case 8:
+        return const Center(child: Text('Help content goes here')); // Placeholder for Help
       default:
         return const Center(child: Text('Select a section from the menu'));
     }
