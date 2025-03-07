@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
 
 class User {
   final String userId;
@@ -57,18 +58,25 @@ class User {
       clubs: data['clubs'] is List ? List<dynamic>.from(data['clubs']) : null,
       friendCount: data['friendCount'] as int?,
       about: data['about'],
-      interests: data['interests'] is List ? List<dynamic>.from(
-          data['interests']) : null,
-      registeredEvents: data['registeredEvents'] is List ? List<dynamic>.from(
-          data['registeredEvents']) : null,
+      interests:
+          data['interests'] is List
+              ? List<dynamic>.from(data['interests'])
+              : null,
+      registeredEvents:
+          data['registeredEvents'] is List
+              ? List<dynamic>.from(data['registeredEvents'])
+              : null,
     );
   }
 
   /// Fetches user data from Firestore
   static Future<User> fetchUser(String userId) async {
     try {
-      final doc = await FirebaseFirestore.instance.collection('users').doc(
-          userId).get();
+      final doc =
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(userId)
+              .get();
       if (!doc.exists) {
         throw Exception('User not found');
       }
@@ -80,7 +88,8 @@ class User {
 }
 
 class UserCollection {
-  final CollectionReference usersCollection = FirebaseFirestore.instance.collection('users');
+  final CollectionReference usersCollection = FirebaseFirestore.instance
+      .collection('users');
 
   /// Fetches a user by ID
   Future<User> getUser(String userId) async {
@@ -133,16 +142,25 @@ class UserCollection {
   }
 
   /// Sends a message to a user
-  Future<void> sendMessage(String userId, String message, void Function(String) onShowSnackBar) async {
+  Future<void> sendMessage(
+    String userId,
+    String message,
+    void Function(String) onShowSnackBar,
+  ) async {
     try {
       final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? 'admin';
       final firestore = FirebaseFirestore.instance;
 
       // Fetch the app manager’s name
-      final senderName = (await firestore.collection('appManagers').doc(currentUserId).get()).data()?['managerName'] ?? 'Admin';
+      final senderName =
+          (await firestore.collection('appManagers').doc(currentUserId).get())
+              .data()?['managerName'] ??
+          'Admin';
 
       // Verify the sender is an App Manager
-      final isAppManager = (await firestore.collection('appManagers').doc(currentUserId).get()).exists;
+      final isAppManager =
+          (await firestore.collection('appManagers').doc(currentUserId).get())
+              .exists;
       if (!isAppManager) {
         onShowSnackBar('Only App Managers can send messages.');
         return;
@@ -153,16 +171,20 @@ class UserCollection {
       final chatId = chatDocRef.id;
 
       // Look for an existing chat between the app manager and the user
-      final existingChats = await firestore
-          .collection('chats')
-          .where('participants', arrayContains: currentUserId)
-          .get();
+      final existingChats =
+          await firestore
+              .collection('chats')
+              .where('participants', arrayContains: currentUserId)
+              .get();
 
-      DocumentReference finalChatDocRef = chatDocRef; // Default to new chat reference
+      DocumentReference finalChatDocRef =
+          chatDocRef; // Default to new chat reference
       bool chatExists = false;
 
       for (var doc in existingChats.docs) {
-        final participants = (doc.data() as Map<String, dynamic>)['participants'] as List<dynamic>;
+        final participants =
+            (doc.data() as Map<String, dynamic>)['participants']
+                as List<dynamic>;
         if (participants.contains(userId)) {
           finalChatDocRef = firestore.collection('chats').doc(doc.id);
           chatExists = true;
@@ -185,20 +207,30 @@ class UserCollection {
         'senderId': currentUserId,
         'senderName': 'App Manager-$senderName',
         'text': message,
-        'timestamp': FieldValue.serverTimestamp(),
+        'timestamp': DateFormat('MMM d, yyyy, h:mm a').format(DateTime.now()),
       };
 
       await messageDocRef.set(textMessage);
 
       onShowSnackBar('Message sent successfully');
-      await notifyUser(userId, 'message_notification', 'You have a new message from App Manager', onShowSnackBar);
+      await notifyUser(
+        userId,
+        'message_notification',
+        'You have a new message from App Manager',
+        onShowSnackBar,
+      );
     } catch (e) {
       onShowSnackBar('Error sending message: $e');
     }
   }
 
   /// Notifies a user by storing a notification in Firestore
-  Future<void> notifyUser(String receiverId, String type, String message, void Function(String) onShowSnackBar) async {
+  Future<void> notifyUser(
+    String receiverId,
+    String type,
+    String message,
+    void Function(String) onShowSnackBar,
+  ) async {
     try {
       final firestore = FirebaseFirestore.instance;
       final senderId = FirebaseAuth.instance.currentUser?.uid ?? 'admin';
@@ -208,7 +240,7 @@ class UserCollection {
         'receiverId': receiverId,
         'type': type,
         'message': message,
-        'timestamp': FieldValue.serverTimestamp(),
+        'timestamp': DateFormat('MMM d, yyyy, h:mm a').format(DateTime.now()),
         'isRead': false,
       });
     } catch (e) {
