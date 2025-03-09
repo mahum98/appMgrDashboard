@@ -17,22 +17,32 @@ class HomeSection extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Dashboard', style: Theme.of(context).textTheme.headlineLarge),
+                  Text(
+                    'Dashboard',
+                    style: Theme.of(context).textTheme.headlineLarge,
+                  ),
                   const SizedBox(height: 8),
-                  Text('Welcome back, ${managerName ?? 'App Manager'}',
-                      style: Theme.of(context).textTheme.bodyLarge),
+                  Text(
+                    'Welcome back, ${managerName ?? 'App Manager'}',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 ],
               ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.refresh),
                 label: const Text('Refresh'),
-                onPressed: () {},
+                onPressed: () {
+                 // setState(() => {});
+                },
               ),
             ],
           ),
           const SizedBox(height: 32),
           GridView.count(
-            crossAxisCount: MediaQuery.of(context).size.width > 1200 ? 4 : (MediaQuery.of(context).size.width > 800 ? 3 : 2),
+            crossAxisCount:
+                MediaQuery.of(context).size.width > 1200
+                    ? 4
+                    : (MediaQuery.of(context).size.width > 800 ? 3 : 2),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: 16,
@@ -74,7 +84,10 @@ class HomeSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 32),
-          Text('Recent Activity', style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            'Recent Activity',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           const SizedBox(height: 16),
           _buildRecentActivityList(context),
         ],
@@ -104,10 +117,16 @@ class HomeSection extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary.withAlpha(25), // Use withAlpha
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withAlpha(25), // Use withAlpha
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
+                  child: Icon(
+                    icon,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
               ],
             ),
@@ -130,7 +149,10 @@ class HomeSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Text('from last month', style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  'from last month',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
           ],
@@ -182,14 +204,21 @@ class HomeSection extends StatelessWidget {
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: (activity['iconColor'] as Color).withAlpha(25), // Use withAlpha
+              color: (activity['iconColor'] as Color).withAlpha(
+                25,
+              ), // Use withAlpha
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(activity['icon'] as IconData, color: activity['iconColor'] as Color),
+            child: Icon(
+              activity['icon'] as IconData,
+              color: activity['iconColor'] as Color,
+            ),
           ),
           title: Text(
             activity['title'] as String,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           subtitle: Text(
             activity['description'] as String,
@@ -198,7 +227,9 @@ class HomeSection extends StatelessWidget {
           trailing: Text(
             activity['time'] as String,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withAlpha(128), // Use withAlpha
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withAlpha(128), // Use withAlpha
             ),
           ),
         );

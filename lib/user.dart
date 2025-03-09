@@ -183,7 +183,7 @@ class UserCollection {
 
       for (var doc in existingChats.docs) {
         final participants =
-            (doc.data() as Map<String, dynamic>)['participants']
+            (doc.data())['participants']
                 as List<dynamic>;
         if (participants.contains(userId)) {
           finalChatDocRef = firestore.collection('chats').doc(doc.id);
@@ -215,7 +215,7 @@ class UserCollection {
       onShowSnackBar('Message sent successfully');
       await notifyUser(
         userId,
-        'message_notification',
+        'text_message',
         'You have a new message from App Manager',
         onShowSnackBar,
       );
