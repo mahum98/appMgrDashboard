@@ -1,9 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-class HomeSection extends StatelessWidget {
+class HomeSection extends StatefulWidget {
   final String? managerName;
 
   const HomeSection({this.managerName, super.key});
+
+  @override
+  _HomeSectionState createState() => _HomeSectionState();
+}
+
+class _HomeSectionState extends State<HomeSection> {
+  int totalUsers = 0;
+  int activeClubs = 0;
+  int pendingRequests = 0;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchStats();
+  }
+
+  Future<void> fetchStats() async {
+    setState(() => isLoading = true);
+
+    try {
+      // Get total users count
+      final usersSnapshot = await FirebaseFirestore.instance.collection('users').get();
+      final usersCount = usersSnapshot.docs.length;
+
+      // Get active clubs count
+      final clubsSnapshot = await FirebaseFirestore.instance
+          .collection('clubs')
+          .where('status', isEqualTo: 'active')
+          .get();
+      final clubsCount = clubsSnapshot.docs.length;
+
+      // Get pending requests count
+      final reportsSnapshot = await FirebaseFirestore.instance
+          .collection('reports')
+          .where('status', isEqualTo: 'pending')
+          .get();
+      final reportsCount = reportsSnapshot.docs.length;
+
+      setState(() {
+        totalUsers = usersCount;
+        activeClubs = clubsCount;
+        pendingRequests = reportsCount;
+        isLoading = false;
+      });
+    } catch (e) {
+      print('Error fetching stats: $e');
+      setState(() => isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +74,7 @@ class HomeSection extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Welcome back, ${managerName ?? 'App Manager'}',
+                    'Welcome back, ${widget.managerName ?? 'App Manager'}',
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ],
@@ -31,18 +82,17 @@ class HomeSection extends StatelessWidget {
               OutlinedButton.icon(
                 icon: const Icon(Icons.refresh),
                 label: const Text('Refresh'),
-                onPressed: () {
-                 // setState(() => {});
-                },
+                onPressed: fetchStats,
               ),
             ],
           ),
           const SizedBox(height: 32),
-          GridView.count(
-            crossAxisCount:
-                MediaQuery.of(context).size.width > 1200
-                    ? 4
-                    : (MediaQuery.of(context).size.width > 800 ? 3 : 2),
+          isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : GridView.count(
+            crossAxisCount: MediaQuery.of(context).size.width > 1200
+                ? 4
+                : (MediaQuery.of(context).size.width > 800 ? 3 : 2),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: 16,
@@ -50,9 +100,9 @@ class HomeSection extends StatelessWidget {
             childAspectRatio: 1.5,
             children: [
               _buildStatsCard(
-                context: context, // Pass context explicitly
+                context: context,
                 title: 'Total Users',
-                value: '2,845',
+                value: totalUsers.toString(),
                 icon: Icons.people,
                 change: '+12%',
                 isPositive: true,
@@ -60,7 +110,7 @@ class HomeSection extends StatelessWidget {
               _buildStatsCard(
                 context: context,
                 title: 'Active Events',
-                value: '24',
+                value: '4',
                 icon: Icons.event,
                 change: '+3',
                 isPositive: true,
@@ -68,7 +118,7 @@ class HomeSection extends StatelessWidget {
               _buildStatsCard(
                 context: context,
                 title: 'Pending Requests',
-                value: '18',
+                value: pendingRequests.toString(),
                 icon: Icons.inbox,
                 change: '-5',
                 isPositive: false,
@@ -76,7 +126,7 @@ class HomeSection extends StatelessWidget {
               _buildStatsCard(
                 context: context,
                 title: 'Active Clubs',
-                value: '42',
+                value: activeClubs.toString(),
                 icon: Icons.groups,
                 change: '+2',
                 isPositive: true,
@@ -94,6 +144,7 @@ class HomeSection extends StatelessWidget {
       ),
     );
   }
+
 
   Widget _buildStatsCard({
     required BuildContext context, // Add BuildContext parameter
