@@ -56,10 +56,10 @@ class _UsersSectionState extends State<UsersSection> {
                 ),
               ),
               TextButton(
-                onPressed: () {
+                onPressed: () async {
                   final message = messageController.text.trim();
                   if (message.isNotEmpty) {
-                    userCollection.sendMessage(
+                    await userCollection.sendMessage(
                       userId,
                       message,
                       widget.onShowSnackBar,
@@ -210,12 +210,12 @@ class _UsersSectionState extends State<UsersSection> {
               Row(
                 children: [
                   _buildSearchField(),
-                  const SizedBox(width: 16),
+                  /*const SizedBox(width: 16),
                   ElevatedButton.icon(
                     onPressed: () {},
                     icon: const Icon(Icons.add),
                     label: const Text('Add User'),
-                  ),
+                  ),*/
                 ],
               ),
             ],

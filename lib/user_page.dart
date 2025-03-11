@@ -2,6 +2,7 @@ import 'package:appmgr_dashboard/reports_collection.dart';
 import 'package:appmgr_dashboard/theme.dart';
 import 'package:appmgr_dashboard/user.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -53,7 +54,7 @@ class _UserInformationPageState extends State<UserInformationPage> {
   }
 
   Widget _buildUserDetails() {
-    return FutureBuilder<User>(
+    return FutureBuilder<StudentUser>(
       future: userCollection.getUser(widget.userId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -408,7 +409,13 @@ class _UserInformationPageState extends State<UserInformationPage> {
             stream:
                 FirebaseFirestore.instance
                     .collection('chats')
-                    .where('receiverId', isEqualTo: widget.userId)
+                    .where(
+                      'participants',
+                      isEqualTo: [
+                        FirebaseAuth.instance.currentUser?.uid ?? 'admin',
+                        widget.userId,
+                      ],
+                    )
                     .orderBy('timestamp', descending: true)
                     .snapshots(),
             builder: (context, snapshot) {
