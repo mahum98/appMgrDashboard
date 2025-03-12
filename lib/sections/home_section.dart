@@ -145,9 +145,8 @@ class _HomeSectionState extends State<HomeSection> {
     );
   }
 
-
   Widget _buildStatsCard({
-    required BuildContext context, // Add BuildContext parameter
+    required BuildContext context,
     required String title,
     required String value,
     required IconData icon,
@@ -168,9 +167,7 @@ class _HomeSectionState extends State<HomeSection> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withAlpha(25), // Use withAlpha
+                    color: Theme.of(context).colorScheme.primary.withAlpha(25),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -212,6 +209,7 @@ class _HomeSectionState extends State<HomeSection> {
     );
   }
 
+  // _buildRecentActivityList remains the same as in your original code
   Widget _buildRecentActivityList(BuildContext context) {
     final List<Map<String, dynamic>> activities = [
       {
@@ -255,9 +253,7 @@ class _HomeSectionState extends State<HomeSection> {
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: (activity['iconColor'] as Color).withAlpha(
-                25,
-              ), // Use withAlpha
+              color: (activity['iconColor'] as Color).withAlpha(25),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
@@ -267,9 +263,10 @@ class _HomeSectionState extends State<HomeSection> {
           ),
           title: Text(
             activity['title'] as String,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           subtitle: Text(
             activity['description'] as String,
@@ -278,9 +275,7 @@ class _HomeSectionState extends State<HomeSection> {
           trailing: Text(
             activity['time'] as String,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withAlpha(128), // Use withAlpha
+              color: Theme.of(context).colorScheme.onSurface.withAlpha(128),
             ),
           ),
         );
