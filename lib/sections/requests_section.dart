@@ -21,7 +21,7 @@ class RequestsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AdminPageTemplate(
       title: 'Requests Management',
-      showSearch: true,
+      showSearch: false,
       onSearch: () {},
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

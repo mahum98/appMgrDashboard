@@ -4,155 +4,260 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:appmgr_dashboard/event_details_page.dart';
-import 'package:appmgr_dashboard/user_page.dart';
 
-class EventsSection extends StatelessWidget {
+class EventsSection extends StatefulWidget {
   final TabController tabController;
 
   const EventsSection({required this.tabController, Key? key}) : super(key: key);
 
   @override
+  _EventsSectionState createState() => _EventsSectionState();
+}
+
+class _EventsSectionState extends State<EventsSection> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AdminPageTemplate(
       title: 'Events Management',
-      showSearch: true,
-      actions: [
-        ElevatedButton.icon(
-          icon: const Icon(Icons.add),
-          label: const Text('Create Event'),
-          onPressed: () {},
-        ),
-      ],
-      content: Column(
-        children: [
-          TabBar(
-            controller: tabController,
-            tabs: const [Tab(text: 'Upcoming Events'), Tab(text: 'Past Events')],
-            labelColor: AppTheme.primaryColor,
-            unselectedLabelColor: Colors.grey[600],
-            indicatorColor: AppTheme.primaryColor,
-          ),
-          SizedBox(
-            height: MediaQuery.of(context).size.height - 200,
-            child: TabBarView(
-              controller: tabController,
-              children: [_buildUpcomingEvents(context), _buildPastEvents(context)],
+      showSearch: false,
+      content: SizedBox(
+        height: MediaQuery.of(context).size.height - 200, // Add explicit height constraint
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search events...',
+                  prefixIcon: Icon(Icons.search, color: AppTheme.primaryColor),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none,
+                  ),
+                  filled: true,
+                  fillColor: Colors.grey[200],
+                ),
+                onChanged: (_) => _onSearch(),
+              ),
             ),
-          ),
-        ],
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.1),
+                    spreadRadius: 1,
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: TabBar(
+                controller: widget.tabController,
+                tabs: const [
+                  Tab(text: 'Upcoming Events'),
+                  Tab(text: 'Past Events')
+                ],
+                labelColor: AppTheme.primaryColor,
+                unselectedLabelColor: Colors.grey[600],
+                indicatorColor: AppTheme.primaryColor,
+                labelStyle: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: widget.tabController,
+                children: [
+                  _buildUpcomingEvents(context),
+                  _buildPastEvents(context),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildUpcomingEvents(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('events').where('happened', isEqualTo: false).snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('events')
+          .where('happened', isEqualTo: false)
+          .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Text('Error loading upcoming events: ${snapshot.error}',
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.red));
-        }
         if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-        final events = snapshot.data!.docs;
-        if (events.isEmpty) {
-          return Center(child: Text('No upcoming events found', style: Theme.of(context).textTheme.bodySmall));
-        }
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columns: [
-              DataColumn(label: Text('Event Name', style: Theme.of(context).textTheme.headlineMedium)),
-              DataColumn(label: Text('Date', style: Theme.of(context).textTheme.headlineMedium)),
-              DataColumn(label: Text('Club', style: Theme.of(context).textTheme.headlineMedium)),
-            ],
-            rows: events.map((event) {
-              final data = event.data() as Map<String, dynamic>;
-              final eventDate = data['eventDate'] is Timestamp
-                  ? DateFormat('yyyy-MM-dd').format((data['eventDate'] as Timestamp).toDate())
-                  : data['eventDate']?.toString() ?? 'N/A';
-              return DataRow(
-                onSelectChanged: (_) => Navigator.push(context, MaterialPageRoute(builder: (context) => EventDetailsPage(eventData: data, eventId: event.id))),
-                cells: [
-                  DataCell(Text(data['eventName']?.toString() ?? 'N/A', style: Theme.of(context).textTheme.bodyMedium)),
-                  DataCell(Text(eventDate, style: Theme.of(context).textTheme.bodyMedium)),
-                  DataCell(
-                    FutureBuilder<DocumentSnapshot>(
-                      future: FirebaseFirestore.instance.collection('clubs').doc(data['clubID']).get(),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return Text('Loading...', style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.black54));
-                        }
-                        if (snapshot.hasError || !snapshot.hasData || !snapshot.data!.exists) {
-                          return Text(data['clubID'] ?? 'N/A', style: Theme.of(context).textTheme.bodyMedium);
-                        }
-                        final clubData = snapshot.data!.data() as Map<String, dynamic>;
-                        final clubName = clubData['clubName'] ?? 'Unnamed Club';
-                        return Text(clubName, style: Theme.of(context).textTheme.bodyMedium);
-                      },
-                    ),
-                  ),
-                ],
-              );
-            }).toList(),
-          ),
-        );
+        if (snapshot.hasError) return _buildErrorWidget(snapshot.error.toString());
+
+        var events = snapshot.data!.docs
+            .where((doc) => _filterEvent(doc, _searchController.text))
+            .toList();
+
+        if (events.isEmpty) return _buildEmptyWidget('No upcoming events found');
+
+        return _buildEventTable(context, events);
       },
     );
   }
 
   Widget _buildPastEvents(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('events').where('happened', isEqualTo: true).snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('events')
+          .where('happened', isEqualTo: true)
+          .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Text('Error loading past events: ${snapshot.error}',
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.red));
-        }
         if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-        final events = snapshot.data!.docs;
-        if (events.isEmpty) {
-          return Center(child: Text('No past events found', style: Theme.of(context).textTheme.bodySmall));
-        }
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columns: [
-              DataColumn(label: Text('Event Name', style: Theme.of(context).textTheme.headlineMedium)),
-              DataColumn(label: Text('Date', style: Theme.of(context).textTheme.headlineMedium)),
-              DataColumn(label: Text('Club', style: Theme.of(context).textTheme.headlineMedium)),
-            ],
-            rows: events.map((event) {
-              final data = event.data() as Map<String, dynamic>;
-              final eventDate = data['eventDate'] is Timestamp
-                  ? DateFormat('yyyy-MM-dd').format((data['eventDate'] as Timestamp).toDate())
-                  : data['eventDate']?.toString() ?? 'N/A';
-              return DataRow(
-                onSelectChanged: (_) => Navigator.push(context, MaterialPageRoute(builder: (context) => EventDetailsPage(eventData: data, eventId: event.id))),
-                cells: [
-                  DataCell(Text(data['eventName']?.toString() ?? 'N/A', style: Theme.of(context).textTheme.bodyMedium)),
-                  DataCell(Text(eventDate, style: Theme.of(context).textTheme.bodyMedium)),
-                  DataCell(
-                    FutureBuilder<DocumentSnapshot>(
-                      future: FirebaseFirestore.instance.collection('clubs').doc(data['clubID']).get(),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return Text('Loading...', style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.black54));
-                        }
-                        if (snapshot.hasError || !snapshot.hasData || !snapshot.data!.exists) {
-                          return Text(data['clubID'] ?? 'N/A', style: Theme.of(context).textTheme.bodyMedium);
-                        }
-                        final clubData = snapshot.data!.data() as Map<String, dynamic>;
-                        final clubName = clubData['clubName'] ?? 'Unnamed Club';
-                        return Text(clubName, style: Theme.of(context).textTheme.bodyMedium);
-                      },
-                    ),
-                  ),
-                ],
-              );
-            }).toList(),
-          ),
-        );
+        if (snapshot.hasError) return _buildErrorWidget(snapshot.error.toString());
+
+        var events = snapshot.data!.docs
+            .where((doc) => _filterEvent(doc, _searchController.text))
+            .toList();
+
+        if (events.isEmpty) return _buildEmptyWidget('No past events found');
+
+        return _buildEventTable(context, events);
       },
+    );
+  }
+
+  bool _filterEvent(DocumentSnapshot event, String searchText) {
+    if (searchText.isEmpty) return true;
+    final data = event.data() as Map<String, dynamic>;
+    final lowerSearch = searchText.toLowerCase();
+    return (data['eventName']?.toString().toLowerCase().contains(lowerSearch) ?? false) ||
+        (data['clubID']?.toString().toLowerCase().contains(lowerSearch) ?? false);
+  }
+
+  void _onSearch() {
+    setState(() {});
+  }
+
+  Widget _buildEventTable(BuildContext context, List<QueryDocumentSnapshot> events) {
+    return Container(
+      margin: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 6,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          columnSpacing: 24,
+          dataRowHeight: 60,
+          headingRowColor: MaterialStateProperty.all(AppTheme.primaryColor.withOpacity(0.05)),
+          decoration: BoxDecoration(
+            border: Border(right: BorderSide(color: Colors.grey[300]!)),
+          ),
+          columns: [
+            DataColumn(
+              label: Text('Event Name',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+            ),
+            DataColumn(
+              label: Text('Date',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+            ),
+            DataColumn(
+              label: Text('Club',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+            ),
+          ],
+          rows: events.map((event) {
+            final data = event.data() as Map<String, dynamic>;
+            final eventDate = data['eventDate'] is Timestamp
+                ? DateFormat('yyyy-MM-dd').format((data['eventDate'] as Timestamp).toDate())
+                : data['eventDate']?.toString() ?? 'N/A';
+            return DataRow(
+              onSelectChanged: (_) => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => EventDetailsPage(eventData: data, eventId: event.id),
+                ),
+              ),
+              cells: [
+                DataCell(
+                  Text(data['eventName'] ?? 'N/A',
+                      style: TextStyle(color: Colors.grey[800])),
+                ),
+                DataCell(
+                  Text(eventDate,
+                      style: TextStyle(color: Colors.grey[800])),
+                ),
+                DataCell(
+                  FutureBuilder<DocumentSnapshot>(
+                    future: FirebaseFirestore.instance
+                        .collection('clubs')
+                        .doc(data['clubID'])
+                        .get(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        );
+                      }
+                      if (snapshot.hasError || !snapshot.hasData || !snapshot.data!.exists) {
+                        return Text(data['clubID'] ?? 'N/A');
+                      }
+                      final clubData = snapshot.data!.data() as Map<String, dynamic>;
+                      return Text(clubData['clubName'] ?? 'Unnamed Club',
+                          style: TextStyle(color: Colors.grey[800]));
+                    },
+                  ),
+                ),
+              ],
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorWidget(String error) {
+    return Center(
+      child: Text('Error: $error',
+          style: const TextStyle(color: Colors.red, fontSize: 16)),
+    );
+  }
+
+  Widget _buildEmptyWidget(String message) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.event_busy,
+            size: 48,
+            color: Theme.of(context).colorScheme.onSurface.withAlpha(77),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface.withAlpha(128),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

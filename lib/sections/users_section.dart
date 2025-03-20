@@ -1,4 +1,5 @@
 import 'package:appmgr_dashboard/reports_collection.dart';
+import 'package:appmgr_dashboard/sections/template.dart';
 import 'package:appmgr_dashboard/theme.dart';
 import 'package:appmgr_dashboard/user.dart';
 import 'package:appmgr_dashboard/user_page.dart';
@@ -19,131 +20,105 @@ class _UsersSectionState extends State<UsersSection> {
   String _selectedFilter = 'All Users';
   final TextEditingController _searchController = TextEditingController();
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _showMessageDialog(BuildContext context, String userId) {
     final messageController = TextEditingController();
 
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text(
-              'Send Message',
-              style: Theme.of(context).textTheme.headlineMedium,
+      builder: (context) => AlertDialog(
+        title: Text(
+          'Send Message',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        content: TextField(
+          controller: messageController,
+          decoration: InputDecoration(
+            labelText: 'Message',
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
             ),
-            content: TextField(
-              controller: messageController,
-              decoration: InputDecoration(
-                labelText: 'Message',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                hintText: 'Enter your message here',
-                labelStyle: Theme.of(
-                  context,
-                ).textTheme.bodyMedium!.copyWith(color: Colors.grey[600]),
-              ),
-              maxLines: 3,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Cancel',
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () async {
-                  final message = messageController.text.trim();
-                  if (message.isNotEmpty) {
-                    await userCollection.sendMessage(
-                      userId,
-                      message,
-                      widget.onShowSnackBar,
-                    );
-                    Navigator.pop(context);
-                  } else {
-                    widget.onShowSnackBar('Message cannot be empty');
-                  }
-                },
-                child: Text(
-                  'Send',
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-              ),
-            ],
+            hintText: 'Enter your message here',
+            labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.grey[600]),
           ),
+          maxLines: 3,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: AppTheme.primaryColor),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              final message = messageController.text.trim();
+              if (message.isNotEmpty) {
+                await userCollection.sendMessage(userId, message, widget.onShowSnackBar);
+                Navigator.pop(context);
+              } else {
+                widget.onShowSnackBar('Message cannot be empty');
+              }
+            },
+            child: Text(
+              'Send',
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: AppTheme.primaryColor),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Stream<QuerySnapshot> _getFilteredUsersStream() {
     var query = userCollection.getAllUsers();
-
-    // Apply filters based on selected category
     switch (_selectedFilter) {
       case 'Active':
-        // Only add filter if the field exists; otherwise handle in local filtering
-        return query;
       case 'Suspended':
-        // Only add filter if the field exists; otherwise handle in local filtering
-        return query;
       case 'All Users':
       default:
         return query;
     }
   }
 
-  List<QueryDocumentSnapshot> _filterUsersLocally(
-    List<QueryDocumentSnapshot> users,
-  ) {
+  List<QueryDocumentSnapshot> _filterUsersLocally(List<QueryDocumentSnapshot> users) {
     var filteredUsers = users;
 
-    // Apply status filter locally
     switch (_selectedFilter) {
       case 'Active':
-        filteredUsers =
-            filteredUsers.where((userDoc) {
-              final data = userDoc.data() as Map<String, dynamic>;
-              final isSuspended = data['isSuspended'] as bool? ?? false;
-              return !isSuspended;
-            }).toList();
-        break;
-      case 'Suspended':
-        filteredUsers =
-            filteredUsers.where((userDoc) {
-              final data = userDoc.data() as Map<String, dynamic>;
-              final isSuspended = data['isSuspended'] as bool? ?? false;
-              return isSuspended;
-            }).toList();
-        break;
-      /*    case 'With Reports':
-      // Already filtered in Firestore query, but adding local fallback
         filteredUsers = filteredUsers.where((userDoc) {
           final data = userDoc.data() as Map<String, dynamic>;
-          final reportCount = data['reportCount'] as int? ?? 0;
-          return reportCount > 0;
+          final isSuspended = data['isSuspended'] as bool? ?? false;
+          return !isSuspended;
         }).toList();
-        break;*/
+        break;
+      case 'Suspended':
+        filteredUsers = filteredUsers.where((userDoc) {
+          final data = userDoc.data() as Map<String, dynamic>;
+          final isSuspended = data['isSuspended'] as bool? ?? false;
+          return isSuspended;
+        }).toList();
+        break;
       case 'All Users':
       default:
         break;
     }
 
-    // Apply search filter
     if (_searchController.text.isNotEmpty) {
       final searchTerm = _searchController.text.toLowerCase();
-      filteredUsers =
-          filteredUsers.where((userDoc) {
-            final data = userDoc.data() as Map<String, dynamic>;
-            final username = (data['username'] as String?)?.toLowerCase() ?? '';
-            final email = (data['email'] as String?)?.toLowerCase() ?? '';
-            return username.contains(searchTerm) || email.contains(searchTerm);
-          }).toList();
+      filteredUsers = filteredUsers.where((userDoc) {
+        final data = userDoc.data() as Map<String, dynamic>;
+        final username = (data['username'] as String?)?.toLowerCase() ?? '';
+        final email = (data['email'] as String?)?.toLowerCase() ?? '';
+        return username.contains(searchTerm) || email.contains(searchTerm);
+      }).toList();
     }
 
     return filteredUsers;
@@ -152,390 +127,427 @@ class _UsersSectionState extends State<UsersSection> {
   Future<void> _viewUserDetails(BuildContext context, String userId) async {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => UserInformationPage(userId: userId),
-      ),
+      MaterialPageRoute(builder: (context) => UserInformationPage(userId: userId)),
     );
   }
 
-  Future<void> _suspendUser(
-    BuildContext context,
-    String userId,
-    bool suspend,
-  ) async {
+  Future<void> _suspendUser(BuildContext context, String userId, bool suspend) async {
     try {
       await userCollection.updateSuspensionStatus(userId, suspend);
       final action = suspend ? 'suspended' : 'reactivated';
       widget.onShowSnackBar('User $action successfully');
+      setState(() {});
     } catch (e) {
-      widget.onShowSnackBar(
-        'Error ${suspend ? 'suspending' : 'reactivating'} user: $e',
-      );
+      widget.onShowSnackBar('Error ${suspend ? 'suspending' : 'reactivating'} user: $e');
     }
-  }
-
-  Widget _buildSearchField() {
-    return Container(
-      width: 300,
-      height: 40,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-      child: TextField(
-        controller: _searchController,
-        decoration: const InputDecoration(
-          hintText: 'Search users...',
-          prefixIcon: Icon(Icons.search),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        ),
-        onChanged: (value) {
-          setState(() {}); // Trigger rebuild to apply search filter
-        },
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'User Management',
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-              Row(
+    return AdminPageTemplate(
+      title: 'User Management',
+      showSearch: false,
+      searchController: _searchController,
+      onSearch: () => setState(() {}),
+      content: SizedBox(
+        height: MediaQuery.of(context).size.height - 200, // Added height constraint
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Search and filter section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+              child: Row(
                 children: [
-                  _buildSearchField(),
-                  /*const SizedBox(width: 16),
-                  ElevatedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add User'),
-                  ),*/
+                  Expanded(
+                    flex: 3,
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search users...',
+                        prefixIcon: Icon(Icons.search, color: AppTheme.primaryColor),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
+                        filled: true,
+                        fillColor: Colors.grey[200],
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 2,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          FilterChip(
+                            label: const Text('All Users'),
+                            selected: _selectedFilter == 'All Users',
+                            onSelected: (selected) {
+                              if (selected) setState(() => _selectedFilter = 'All Users');
+                            },
+                            backgroundColor: Colors.grey[100],
+                            selectedColor: AppTheme.primaryColor.withOpacity(0.2),
+                            checkmarkColor: AppTheme.primaryColor,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          ),
+                          const SizedBox(width: 8),
+                          FilterChip(
+                            label: const Text('Active'),
+                            selected: _selectedFilter == 'Active',
+                            onSelected: (selected) {
+                              if (selected) setState(() => _selectedFilter = 'Active');
+                            },
+                            backgroundColor: Colors.grey[100],
+                            selectedColor: Colors.green.withOpacity(0.2),
+                            checkmarkColor: Colors.green,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          ),
+                          const SizedBox(width: 8),
+                          FilterChip(
+                            label: const Text('Suspended'),
+                            selected: _selectedFilter == 'Suspended',
+                            onSelected: (selected) {
+                              if (selected) setState(() => _selectedFilter = 'Suspended');
+                            },
+                            backgroundColor: Colors.grey[100],
+                            selectedColor: Colors.red.withOpacity(0.2),
+                            checkmarkColor: Colors.red,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
+              ),
+            ),
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: _getFilteredUsersStream(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Card(
+                        margin: const EdgeInsets.all(24),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.error_outline, color: Colors.red, size: 48),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Error: ${snapshot.error}',
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final allUsers = snapshot.data!.docs;
+                  final filteredUsers = _filterUsersLocally(allUsers);
+                  if (filteredUsers.isEmpty) {
+                    return Center(
+                      child: Card(
+                        margin: const EdgeInsets.all(24),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.person_off, color: Colors.grey, size: 48),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'No users found',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Try adjusting your search or filters',
+                                style: TextStyle(color: Colors.grey[600]),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  return _buildUserTable(context, filteredUsers);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUserTable(BuildContext context, List<QueryDocumentSnapshot> users) {
+    return Padding(
+      padding: const EdgeInsets.all(24.0),
+      child: Card(
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+                child: Row(
+                  children: [
+                    Text(
+                      'Users (${users.length})',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Spacer(),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        widget.onShowSnackBar('Export feature not implemented yet');
+                      },
+                      icon: const Icon(Icons.download),
+                      label: const Text('Export'),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 64),
+                      child: DataTable(
+                        columnSpacing: 24,
+                        dataRowHeight: 70,
+                        headingRowHeight: 56,
+                        horizontalMargin: 24,
+                        headingRowColor: MaterialStateProperty.all(AppTheme.primaryColor.withOpacity(0.05)),
+                        dividerThickness: 1,
+                        showCheckboxColumn: false,
+                        columns: const [
+                          DataColumn(label: Text('User ID'), tooltip: 'Unique identifier for the user'),
+                          DataColumn(label: Text('Username'), tooltip: 'Username of the user'),
+                          DataColumn(label: Text('Email'), tooltip: 'Email address of the user'),
+                          DataColumn(label: Text('Status'), tooltip: 'Current account status'),
+                          DataColumn(label: Text('Reports'), tooltip: 'Number of reports against this user'),
+                          DataColumn(label: Text('Actions'), tooltip: 'Actions you can take for this user'),
+                        ],
+                        rows: users.map((userDoc) => _buildUserRow(context, userDoc)).toList(),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('All Users'),
-              selected: _selectedFilter == 'All Users',
-              onSelected: (selected) {
-                if (selected) setState(() => _selectedFilter = 'All Users');
-              },
-            ),
-            ChoiceChip(
-              label: const Text('Active'),
-              selected: _selectedFilter == 'Active',
-              onSelected: (selected) {
-                if (selected) setState(() => _selectedFilter = 'Active');
-              },
-            ),
-            ChoiceChip(
-              label: const Text('Suspended'),
-              selected: _selectedFilter == 'Suspended',
-              onSelected: (selected) {
-                if (selected) setState(() => _selectedFilter = 'Suspended');
-              },
-            ),
-            /*ChoiceChip(
-              label: const Text('With Reports'),
-              selected: _selectedFilter == 'With Reports',
-              onSelected: (selected) {
-                if (selected) setState(() => _selectedFilter = 'With Reports');
-              },
-            ),*/
-          ],
-        ),
-        const SizedBox(height: 20),
-        Expanded(
-          child: StreamBuilder<QuerySnapshot>(
-            stream: _getFilteredUsersStream(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(
+      ),
+    );
+  }
+
+  DataRow _buildUserRow(BuildContext context, DocumentSnapshot userDoc) {
+    final data = userDoc.data() as Map<String, dynamic>;
+    final userId = userDoc.id;
+    final username = data['username'] ?? 'N/A';
+    final email = data['email'] ?? 'N/A';
+    final isSuspended = data['isSuspended'] as bool? ?? false;
+    final status = isSuspended ? 'Suspended' : 'Active';
+
+    return DataRow(
+      cells: [
+        DataCell(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
                   child: Text(
-                    'Error loading users: ${snapshot.error.toString()}',
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: Theme.of(context).colorScheme.error,
+                    username.isNotEmpty ? username[0].toUpperCase() : '?',
+                    style: TextStyle(
+                      color: AppTheme.primaryColor,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                '${userId.substring(0, 6)}...',
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        DataCell(
+          InkWell(
+            onTap: () => _viewUserDetails(context, userId),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    username,
+                    style: TextStyle(
+                      color: AppTheme.primaryColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.info_outline,
+                    color: AppTheme.primaryColor,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        DataCell(Text(email)),
+        DataCell(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: isSuspended ? Colors.red.withAlpha(30) : Colors.green.withAlpha(30),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isSuspended ? Colors.red.withAlpha(100) : Colors.green.withAlpha(100),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isSuspended ? Icons.block : Icons.check_circle,
+                  color: isSuspended ? Colors.red : Colors.green,
+                  size: 16,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  status,
+                  style: TextStyle(
+                    color: isSuspended ? Colors.red : Colors.green,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        DataCell(
+          FutureBuilder<QuerySnapshot>(
+            future: ReportsCollection().getUserReportsAsStream(userId).first,
+            builder: (context, reportSnapshot) {
+              if (!reportSnapshot.hasData) {
+                return const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 );
               }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              final allUsers = snapshot.data!.docs;
-              final filteredUsers = _filterUsersLocally(allUsers);
-
-              if (filteredUsers.isEmpty) {
-                return Center(
-                  child: Column(
+              final reports = reportSnapshot.data!.docs;
+              final reportCount = reports.length;
+              return reportCount > 0
+                  ? GestureDetector(
+                onTap: () {
+                  widget.onShowSnackBar('Report details view not implemented yet');
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.error.withAlpha(30),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.error.withAlpha(100),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.person_off,
-                        size: 48,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withAlpha(77),
+                        Icons.flag,
+                        color: Theme.of(context).colorScheme.error,
+                        size: 16,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(width: 4),
                       Text(
-                        'No users found',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withAlpha(128),
+                        '$reportCount',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
-                );
-              }
-              return Card(
-                elevation: 0,
-                margin: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: Theme.of(context).dividerTheme.color!,
-                  ),
                 ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SingleChildScrollView(
-                    child: DataTable(
-                      columnSpacing: 32,
-                      horizontalMargin: 24,
-                      headingRowHeight: 56,
-                      dataRowHeight: 72,
-                      showCheckboxColumn: true,
-                      columns: const [
-                        DataColumn(label: Text('User ID')),
-                        DataColumn(label: Text('Username')),
-                        DataColumn(label: Text('Email')),
-                        DataColumn(label: Text('Status')),
-                        DataColumn(label: Text('Reports')),
-                        DataColumn(label: Text('Actions')),
-                      ],
-                      rows:
-                          filteredUsers.map((userDoc) {
-                            final data = userDoc.data() as Map<String, dynamic>;
-                            final userId = userDoc.id;
-                            final username = data['username'] ?? 'N/A';
-                            final email = data['email'] ?? 'N/A';
-                            final isSuspended =
-                                data['isSuspended'] as bool? ?? false;
-                            final status = isSuspended ? 'Suspended' : 'Active';
-                            return DataRow(
-                              cells: [
-                                DataCell(
-                                  Text(
-                                    '${userId.substring(0, 8)}...',
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
-                                  ),
-                                ),
-                                DataCell(
-                                  GestureDetector(
-                                    onTap:
-                                        () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder:
-                                                (context) =>
-                                                    UserInformationPage(
-                                                      userId: userId,
-                                                    ),
-                                          ),
-                                        ),
-                                    child: Text(
-                                      username,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodyMedium?.copyWith(
-                                        color:
-                                            Theme.of(
-                                              context,
-                                            ).colorScheme.primary,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                DataCell(
-                                  Text(
-                                    email,
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
-                                  ),
-                                ),
-                                DataCell(
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          isSuspended
-                                              ? Colors.red.withAlpha(25)
-                                              : Colors.green.withAlpha(25),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text(
-                                      status,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall?.copyWith(
-                                        color:
-                                            isSuspended
-                                                ? Colors.red
-                                                : Colors.green,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                DataCell(
-                                  FutureBuilder<QuerySnapshot>(
-                                    future:
-                                        ReportsCollection()
-                                            .getUserReportsAsStream(userId)
-                                            .first,
-                                    builder: (context, reportSnapshot) {
-                                      if (!reportSnapshot.hasData) {
-                                        return const SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        );
-                                      }
-                                      final reports = reportSnapshot.data!.docs;
-                                      final reportCount = reports.length;
-                                      return reportCount > 0
-                                          ? Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.error.withAlpha(25),
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                            ),
-                                            child: Text(
-                                              '$reportCount Report${reportCount == 1 ? '' : 's'}',
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.bodySmall?.copyWith(
-                                                color:
-                                                    Theme.of(
-                                                      context,
-                                                    ).colorScheme.error,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          )
-                                          : Text(
-                                            'None',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.bodyMedium?.copyWith(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface
-                                                  .withAlpha(128),
-                                            ),
-                                          );
-                                    },
-                                  ),
-                                ),
-                                DataCell(
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: Icon(
-                                          isSuspended
-                                              ? Icons.check_circle_outline
-                                              : Icons.block,
-                                          color:
-                                              isSuspended
-                                                  ? Colors.green
-                                                  : Colors.red,
-                                        ),
-                                        tooltip:
-                                            isSuspended
-                                                ? 'Reactivate'
-                                                : 'Suspend',
-                                        onPressed:
-                                            () => _suspendUser(
-                                              context,
-                                              userId,
-                                              !isSuspended,
-                                            ),
-                                      ),
-                                      IconButton(
-                                        icon: Icon(
-                                          Icons.visibility_outlined,
-                                          color:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.primary,
-                                        ),
-                                        tooltip: 'View Details',
-                                        onPressed:
-                                            () => _viewUserDetails(
-                                              context,
-                                              userId,
-                                            ),
-                                      ),
-                                      IconButton(
-                                        icon: Icon(
-                                          Icons.message_outlined,
-                                          color:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.primary,
-                                        ),
-                                        tooltip: 'Send Message',
-                                        onPressed:
-                                            () => _showMessageDialog(
-                                              context,
-                                              userId,
-                                            ),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.more_vert),
-                                        onPressed: () {},
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList(),
-                    ),
-                  ),
-                ),
-              );
+              )
+                  : const Text('None');
             },
+          ),
+        ),
+        DataCell(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () => _suspendUser(context, userId, !isSuspended),
+                icon: Icon(
+                  isSuspended ? Icons.check_circle : Icons.block,
+                  size: 16,
+                ),
+                label: Text(isSuspended ? 'Reactivate' : 'Suspend'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isSuspended ? Colors.green : Colors.red,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: () => _showMessageDialog(context, userId),
+                icon: const Icon(Icons.message, size: 16),
+                label: const Text('Message'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
