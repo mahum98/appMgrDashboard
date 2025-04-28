@@ -1,3 +1,4 @@
+import 'package:appmgr_dashboard/services/recent_activity_service.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -58,8 +59,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: 20),
                     Text('Recent Activity', style: Theme.of(context).textTheme.headlineSmall),
                     const SizedBox(height: 8),
-                    _buildActivityItem('Attended Event: Tennis Club', 'Jan 15, 2025', context),
-                    _buildActivityItem('Completed Task: Drama Club', 'Feb 10, 2025', context),
+                    _buildRecentActivityList(),
+                    // _buildActivityItem('Completed Task: Drama Club', 'Feb 10, 2025', context),
                   ],
                 );
               },
@@ -301,16 +302,42 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  Widget _buildActivityItem(String activity, String date, BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(activity, style: Theme.of(context).textTheme.bodyMedium),
-          Text(date, style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.grey)),
-        ],
-      ),
+  Widget _buildRecentActivityList() {
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: RecentActivityService.getRecentActivities(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text('Error loading activities.');
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final activities = snapshot.data!;
+        if (activities.isEmpty) {
+          return const Text('No recent activities yet.');
+        }
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: activities.length,
+          itemBuilder: (context, index) {
+            final activity = activities[index];
+            final action = activity['action'];
+            final managerName = activity['managerName'];
+            final timestamp = activity['timestamp'] as DateTime?;
+            final formattedDate = timestamp != null
+                ? '${timestamp.day}/${timestamp.month}/${timestamp.year} ${timestamp.hour}:${timestamp.minute}'
+                : 'Unknown Date';
+
+            return ListTile(
+              leading: const Icon(Icons.history),
+              title: Text(action),
+              subtitle: Text('By $managerName\n$formattedDate'),
+              isThreeLine: true,
+            );
+          },
+        );
+      },
     );
   }
 }

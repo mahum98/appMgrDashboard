@@ -1,9 +1,11 @@
+import 'dart:convert';
+import 'package:appmgr_dashboard/services/dashboard_service.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:http/http.dart' as http;
 
 class HomeSection extends StatefulWidget {
   final String? managerName;
-
   const HomeSection({this.managerName, super.key});
 
   @override
@@ -11,148 +13,112 @@ class HomeSection extends StatefulWidget {
 }
 
 class _HomeSectionState extends State<HomeSection> {
+  bool isLoading = true;
+
   int totalUsers = 0;
   int activeClubs = 0;
-  int pendingRequests = 0;
-  bool isLoading = true;
+  int activeEvents = 0;
+  int pendingReports = 0;
+
+  List<Map<String, dynamic>> attendanceTrends = [];
+  List<Map<String, dynamic>> topClubs = [];
+  DashboardService dashboardService = DashboardService();
 
   @override
   void initState() {
     super.initState();
-    fetchStats();
+    fetchDashboardData();
   }
 
-  Future<void> fetchStats() async {
+  Future<void> fetchDashboardData() async {
     setState(() => isLoading = true);
-
     try {
-      // Get total users count
-      final usersSnapshot = await FirebaseFirestore.instance.collection('users').get();
-      final usersCount = usersSnapshot.docs.length;
+      final statsData = await dashboardService.getDashboardStats();
+      totalUsers = statsData['totalUsers'];
+      activeEvents = statsData['activeEvents'];
+      activeClubs = statsData['activeClubs'];
+      pendingReports = statsData['pendingRequests'];
 
-      // Get active clubs count
-      final clubsSnapshot = await FirebaseFirestore.instance
-          .collection('clubs')
-          .where('status', isEqualTo: 'active')
-          .get();
-      final clubsCount = clubsSnapshot.docs.length;
+      attendanceTrends = await dashboardService.getAttendanceTrends();
+      topClubs = await dashboardService.getTopClubs();
 
-      // Get pending requests count
-      final reportsSnapshot = await FirebaseFirestore.instance
-          .collection('reports')
-          .where('status', isEqualTo: 'pending')
-          .get();
-      final reportsCount = reportsSnapshot.docs.length;
-
-      setState(() {
-        totalUsers = usersCount;
-        activeClubs = clubsCount;
-        pendingRequests = reportsCount;
-        isLoading = false;
-      });
-    } catch (e) {
-      print('Error fetching stats: $e');
       setState(() => isLoading = false);
+    } catch (e) {
+      print('Error fetching dashboard: $e');
+      setState(() => isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading dashboard: $e'), backgroundColor: Colors.red),
+      );
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Dashboard',
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Welcome back, ${widget.managerName ?? 'App Manager'}',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ],
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.refresh),
-                label: const Text('Refresh'),
-                onPressed: fetchStats,
-              ),
-            ],
-          ),
+          _buildHeader(),
           const SizedBox(height: 32),
-          isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : GridView.count(
-            crossAxisCount: MediaQuery.of(context).size.width > 1200
-                ? 4
-                : (MediaQuery.of(context).size.width > 800 ? 3 : 2),
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 1.5,
-            children: [
-              _buildStatsCard(
-                context: context,
-                title: 'Total Users',
-                value: totalUsers.toString(),
-                icon: Icons.people,
-                change: '+12%',
-                isPositive: true,
-              ),
-              _buildStatsCard(
-                context: context,
-                title: 'Active Events',
-                value: '4',
-                icon: Icons.event,
-                change: '+3',
-                isPositive: true,
-              ),
-              _buildStatsCard(
-                context: context,
-                title: 'Pending Requests',
-                value: pendingRequests.toString(),
-                icon: Icons.inbox,
-                change: '-5',
-                isPositive: false,
-              ),
-              _buildStatsCard(
-                context: context,
-                title: 'Active Clubs',
-                value: activeClubs.toString(),
-                icon: Icons.groups,
-                change: '+2',
-                isPositive: true,
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-          Text(
-            'Recent Activity',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 16),
-          _buildRecentActivityList(context),
+          isLoading ? const Center(child: CircularProgressIndicator()) : _buildDashboardContent(),
         ],
       ),
     );
   }
 
-  Widget _buildStatsCard({
-    required BuildContext context,
-    required String title,
-    required String value,
-    required IconData icon,
-    required String change,
-    required bool isPositive,
-  }) {
+  Widget _buildHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Dashboard', style: Theme.of(context).textTheme.headlineLarge),
+          const SizedBox(height: 8),
+          Text('Welcome back, ${widget.managerName ?? 'App Manager'}', style: Theme.of(context).textTheme.bodyLarge),
+        ]),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.refresh),
+          label: const Text('Refresh'),
+          onPressed: fetchDashboardData,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDashboardContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildStatsCards(),
+        const SizedBox(height: 32),
+        _buildAttendanceTrendChart(),
+        const SizedBox(height: 32),
+        _buildTopClubsChart(),
+      ],
+    );
+  }
+
+  Widget _buildStatsCards() {
+    return GridView.count(
+      crossAxisCount: MediaQuery.of(context).size.width > 1200
+          ? 4
+          : (MediaQuery.of(context).size.width > 800 ? 3 : 2),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 16,
+      mainAxisSpacing: 16,
+      childAspectRatio: 1.5,
+      children: [
+        _buildStatsCard(title: 'Total Users', value: totalUsers.toString(), icon: Icons.people),
+        _buildStatsCard(title: 'Active Events', value: activeEvents.toString(), icon: Icons.event),
+        _buildStatsCard(title: 'Pending Reports', value: pendingReports.toString(), icon: Icons.inbox),
+        _buildStatsCard(title: 'Active Clubs', value: activeClubs.toString(), icon: Icons.groups),
+      ],
+    );
+  }
+
+  Widget _buildStatsCard({required String title, required String value, required IconData icon}) {
     return Card(
       elevation: 0,
       child: Padding(
@@ -160,48 +126,51 @@ class _HomeSectionState extends State<HomeSection> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.bodyMedium),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary.withAlpha(25),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text(title, style: Theme.of(context).textTheme.bodyMedium),
+              Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+            ]),
+            const Spacer(),
             Text(value, style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Icon(
-                  isPositive ? Icons.arrow_upward : Icons.arrow_downward,
-                  size: 14,
-                  color: isPositive ? Colors.green : Colors.red,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  change,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: isPositive ? Colors.green : Colors.red,
-                    fontWeight: FontWeight.w500,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttendanceTrendChart() {
+    if (attendanceTrends.isEmpty) {
+      return const Text('No attendance data available.');
+    }
+
+    final spots = attendanceTrends.asMap().entries.map((entry) {
+      return FlSpot(entry.key.toDouble(), (entry.value['attended'] as int).toDouble());
+    }).toList();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Attendance Trend (Recent Events)', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 200,
+              child: LineChart(LineChartData(
+                titlesData: FlTitlesData(show: false),
+                gridData: FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                lineBarsData: [
+                  LineChartBarData(
+                    spots: spots,
+                    isCurved: true,
+                    color: Colors.blue,
+                    barWidth: 3,
+                    belowBarData: BarAreaData(show: false),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'from last month',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
+                ],
+              )),
             ),
           ],
         ),
@@ -209,77 +178,51 @@ class _HomeSectionState extends State<HomeSection> {
     );
   }
 
-  // _buildRecentActivityList remains the same as in your original code
-  Widget _buildRecentActivityList(BuildContext context) {
-    final List<Map<String, dynamic>> activities = [
-      {
-        'title': 'New user registered',
-        'description': 'Sarah Johnson created a new account',
-        'time': '10 minutes ago',
-        'icon': Icons.person_add,
-        'iconColor': Colors.green,
-      },
-      {
-        'title': 'Event approved',
-        'description': 'CS Club Hackathon was approved',
-        'time': '1 hour ago',
-        'icon': Icons.event_available,
-        'iconColor': Colors.blue,
-      },
-      {
-        'title': 'User reported',
-        'description': 'A report was filed against user @john_doe',
-        'time': '3 hours ago',
-        'icon': Icons.report_problem,
-        'iconColor': Colors.orange,
-      },
-      {
-        'title': 'Club request pending',
-        'description': 'New club "Photography Society" awaiting approval',
-        'time': '5 hours ago',
-        'icon': Icons.groups,
-        'iconColor': Theme.of(context).colorScheme.primary,
-      },
-    ];
+  Widget _buildTopClubsChart() {
+    if (topClubs.isEmpty) {
+      return const Text('No club data available.');
+    }
 
-    return ListView.separated(
-      itemCount: activities.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      separatorBuilder: (context, index) => const Divider(),
-      itemBuilder: (context, index) {
-        final activity = activities[index];
-        return ListTile(
-          leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: (activity['iconColor'] as Color).withAlpha(25),
-              borderRadius: BorderRadius.circular(8),
+    final bars = topClubs.asMap().entries.map((entry) {
+      return BarChartGroupData(
+        x: entry.key,
+        barRods: [
+          BarChartRodData(toY: (entry.value['eventsHosted'] as int).toDouble(), color: Colors.green, width: 20),
+        ],
+      );
+    }).toList();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Top 5 Clubs by Events', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 200,
+              child: BarChart(BarChartData(
+                barGroups: bars,
+                titlesData: FlTitlesData(
+                  bottomTitles: AxisTitles(sideTitles: SideTitles(
+                    showTitles: true,
+                    getTitlesWidget: (value, meta) {
+                      if (value.toInt() >= 0 && value.toInt() < topClubs.length) {
+                        return Text(topClubs[value.toInt()]['clubID'], style: const TextStyle(fontSize: 10));
+                      }
+                      return const Text('');
+                    },
+                  )),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true)),
+                ),
+                borderData: FlBorderData(show: false),
+                gridData: FlGridData(show: false),
+              )),
             ),
-            child: Icon(
-              activity['icon'] as IconData,
-              color: activity['iconColor'] as Color,
-            ),
-          ),
-          title: Text(
-            activity['title'] as String,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(
-            activity['description'] as String,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          trailing: Text(
-            activity['time'] as String,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withAlpha(128),
-            ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }
