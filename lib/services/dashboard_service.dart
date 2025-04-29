@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class DashboardService {
-  static const String _baseUrl =
-      'https://event-prediction-unihub-fb067f672467.herokuapp.com';
+  static const String _baseUrl = '';
+  // 'https://event-prediction-unihub-fb067f672467.herokuapp.com';
 
   Future<Map<String, dynamic>> getDashboardStats() async {
     final response = await http

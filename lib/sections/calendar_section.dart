@@ -369,79 +369,98 @@ class _CalendarSectionState extends State<CalendarSection> {
     super.dispose();
   }
 
+  int _getSize(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    if (width > 1200) return 100;
+    if (width > 800) return 70;
+    return 50;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AdminPageTemplate(
       title: 'Calendar Management', // Changed to String
-      actions: [
-        Column(
-          children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.upload_file),
-              label: const Text('Pick Excel File'),
-              onPressed: _pickAndConvertExcel,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 90,
-                  vertical: 50,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.change_circle_outlined),
-                  label: const Text('Replace Calendar'),
-                  onPressed: () => _uploadCalendar('replace'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.merge_type),
-                  label: const Text('Merge Calendar'),
-                  onPressed: () => _uploadCalendar('merge'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
+      actions: [],
       content: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Upload Format Requirements:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '- File: Excel (.xlsx, .xls)\n'
-              '- Columns (in order):\n'
-              '  1. name (string)\n'
-              '  2. date (e.g., 2025-09-01 or 1-Sep-2025)\n'
-              '  3. endDate (optional, same format as Date)\n'
-              '  4. type (event, holiday, or exam)\n'
-              '  5. startTime (optional, e.g., 09:00)\n'
-              '  6. endTime (optional, e.g., 17:00)\n'
-              '  7. location (optional, string)\n'
-              '- Empty rows or invalid dates will be skipped.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  children: [
+                    const Text(
+                      'Upload Format Requirements:',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      '- File: Excel (.xlsx, .xls)\n'
+                      '- Columns (in order):\n'
+                      '  1. name (string)\n'
+                      '  2. date (e.g., 2025-09-01 or 1-Sep-2025)\n'
+                      '  3. endDate (optional, same format as Date)\n'
+                      '  4. type (event, holiday, or exam)\n'
+                      '  5. startTime (optional, e.g., 09:00)\n'
+                      '  6. endTime (optional, e.g., 17:00)\n'
+                      '  7. location (optional, string)\n'
+                      '- Empty rows or invalid dates will be skipped.',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                ),
+                Column(
+                  children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.upload_file),
+                      label: const Text('Pick Excel File'),
+                      onPressed: _pickAndConvertExcel,
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: _getSize(context).toDouble(),
+                          vertical: _getSize(context) / 2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.change_circle_outlined),
+                          label: const Text('Replace Calendar'),
+                          onPressed: () => _uploadCalendar('replace'),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.merge_type),
+                          label: const Text('Merge Calendar'),
+                          onPressed: () => _uploadCalendar('merge'),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
             const SizedBox(height: 16),
+
             TextField(
               controller: _semesterController,
               decoration: InputDecoration(
