@@ -374,31 +374,48 @@ class _CalendarSectionState extends State<CalendarSection> {
     return AdminPageTemplate(
       title: 'Calendar Management', // Changed to String
       actions: [
-        ElevatedButton.icon(
-          icon: const Icon(Icons.upload_file),
-          label: const Text('Pick Excel File'),
-          onPressed: _pickAndConvertExcel,
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          ),
-        ),
-        const SizedBox(width: 8),
-        ElevatedButton.icon(
-          icon: const Icon(Icons.change_circle_outlined),
-          label: const Text('Replace Calendar'),
-          onPressed: () => _uploadCalendar('replace'),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          ),
-        ),
-        const SizedBox(width: 8),
-        ElevatedButton.icon(
-          icon: const Icon(Icons.merge_type),
-          label: const Text('Merge Calendar'),
-          onPressed: () => _uploadCalendar('merge'),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          ),
+        Column(
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.upload_file),
+              label: const Text('Pick Excel File'),
+              onPressed: _pickAndConvertExcel,
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 90,
+                  vertical: 50,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                ElevatedButton.icon(
+                  icon: const Icon(Icons.change_circle_outlined),
+                  label: const Text('Replace Calendar'),
+                  onPressed: () => _uploadCalendar('replace'),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton.icon(
+                  icon: const Icon(Icons.merge_type),
+                  label: const Text('Merge Calendar'),
+                  onPressed: () => _uploadCalendar('merge'),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ],
       content: SingleChildScrollView(
