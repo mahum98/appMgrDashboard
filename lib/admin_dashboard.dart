@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:appmgr_dashboard/sections/engagement.dart';
+import 'package:appmgr_dashboard/sections/leaderboard.dart';
 import 'package:appmgr_dashboard/sections/settings_section.dart';
 import 'package:appmgr_dashboard/theme.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -104,11 +106,7 @@ class _AdminDashboardState extends State<AdminDashboard>
     }
   }
 
-  void _showConfirmationDialog({
-    required String title,
-    required String content,
-    required VoidCallback onConfirm,
-  }) {
+  void _showConfirmationDialog({required String title, required String content, required VoidCallback onConfirm,}) {
     if (!mounted) return;
     showDialog(
       context: context,
@@ -422,21 +420,25 @@ class _AdminDashboardState extends State<AdminDashboard>
       case 1:
         return UsersSection(onShowSnackBar: _showSnackBar);
       case 2:
-        return CalendarSection(onShowSnackBar: _showSnackBar);
+        return LeaderboardPage();
       case 3:
+        return EngagementPage();
+      case 4:
+        return CalendarSection(onShowSnackBar: _showSnackBar);
+      case 5:
         return RequestsSection(
           tabController: _tabController,
           onShowSnackBar: _showSnackBar,
         );
-      case 4:
-        return EventsSection(tabController: _eventsTabController);
-      case 5:
-        return ReportsSection(onShowSnackBar: _showSnackBar);
       case 6:
-        return ClubsSection(onShowSnackBar: _showSnackBar);
+        return EventsSection(tabController: _eventsTabController);
       case 7:
-        return SettingsPage(onShowSnackBar: _showSnackBar);
+        return ReportsSection(onShowSnackBar: _showSnackBar);
       case 8:
+        return ClubsSection(onShowSnackBar: _showSnackBar);
+      case 9:
+        return SettingsPage(onShowSnackBar: _showSnackBar);
+      case 10:
         return const HelpSection();
       default:
         return const Center(

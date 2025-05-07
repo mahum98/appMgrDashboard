@@ -1,62 +1,135 @@
 import 'dart:convert';
-
+import 'package:appmgr_dashboard/services/club_service.dart';
 import 'package:http/http.dart' as http;
 
 class DashboardService {
-  static const String _baseUrl = '';
-  // 'https://event-prediction-unihub-fb067f672467.herokuapp.com';
+  static const String baseUrl = 'http://localhost:5000';
 
   Future<Map<String, dynamic>> getDashboardStats() async {
-    final response = await http
-        .get(Uri.parse('$_baseUrl/get-dashboard-stats'))
-        .timeout(Duration(seconds: 10));
-    print('Status: ${response.statusCode}, Body: ${response.body}');
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
-    } else {
-      print(response.statusCode);
-      throw Exception('Failed to fetch dashboard stats');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/analytics/get-dashboard-stats'),
+      ).timeout(const Duration(seconds: 15)); // Increased timeout
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data is Map<String, dynamic>) {
+          return data;
+        }
+        throw Exception('Expected Map but got ${data.runtimeType}');
+      }
+      throw Exception('Failed with status ${response.statusCode}: ${response.body}');
+    } catch (e) {
+      print("Dashboard stats error: $e");
+      rethrow;
     }
   }
 
   Future<List<Map<String, dynamic>>> getAttendanceTrends() async {
-    final response = await http.get(Uri.parse('$_baseUrl/attendance-trends'));
-    if (response.statusCode == 200) {
-      return List<Map<String, dynamic>>.from(jsonDecode(response.body));
-    } else {
-      throw Exception('Failed to fetch attendance trends');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/analytics/attendance-trends'),
+      ).timeout(const Duration(seconds: 15));
+
+      print('Attendance Trends Status: ${response.statusCode}, Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data is List) {
+          return List<Map<String, dynamic>>.from(data.map((item) =>
+          item is Map<String, dynamic> ? item : {}));
+        }
+        throw Exception('Expected List but got ${data.runtimeType}');
+      }
+      throw Exception('Failed with status ${response.statusCode}');
+    } catch (e) {
+      print('Attendance trends error: $e');
+      rethrow;
     }
   }
 
   Future<List<Map<String, dynamic>>> getTopClubs() async {
-    final response = await http.get(Uri.parse('$_baseUrl/top-clubs'));
-    if (response.statusCode == 200) {
-      return List<Map<String, dynamic>>.from(jsonDecode(response.body));
-    } else {
-      throw Exception('Failed to fetch top clubs');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/analytics/top-clubs'),
+      ).timeout(const Duration(seconds: 15));
+
+      print('Top Clubs Status: ${response.statusCode}, Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data is List) {
+          final clubs = List<Map<String, dynamic>>.from(data.map((item) =>
+          item is Map<String, dynamic> ? item : {}));
+
+          // Fetch club names asynchronously
+          final updatedClubs = await Future.wait(clubs.map((club) async {
+            try {
+              final clubId = club['clubID']?.toString() ?? '';
+              if (clubId.isNotEmpty) {
+                final clubName = await ClubService.getClubNameById(clubId);
+                return {
+                  ...club,
+                  'clubName': clubName,
+                  'engagementScore': club['eventsHosted'] ?? 0,
+                };
+              }
+              return club;
+            } catch (e) {
+              print('Error fetching club name: $e');
+              return club;
+            }
+          }));
+
+          print('Parsed Top Clubs: $updatedClubs');
+          return updatedClubs;
+        }
+        throw Exception('Expected List but got ${data.runtimeType}');
+      }
+      throw Exception('Failed with status ${response.statusCode}');
+    } catch (e) {
+      print('Top clubs error: $e');
+      rethrow;
     }
   }
 
-  // (Optional) For future expansion:
   Future<Map<String, dynamic>> getHeatmapData() async {
-    final response = await http.get(
-      Uri.parse('$_baseUrl/campus-activity-heatmap'),
-    );
-    if (response.statusCode == 200) {
-      return Map<String, dynamic>.from(jsonDecode(response.body));
-    } else {
-      throw Exception('Failed to fetch heatmap data');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/analytics/campus-activity-heatmap'),
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data is Map<String, dynamic>) {
+          return data;
+        }
+        throw Exception('Expected Map but got ${data.runtimeType}');
+      }
+      throw Exception('Failed with status ${response.statusCode}: ${response.body}');
+    } catch (e) {
+      print("Heatmap error: $e");
+      rethrow;
     }
   }
 
   Future<Map<String, dynamic>> getEngagementLeaderboard() async {
-    final response = await http.get(
-      Uri.parse('$_baseUrl/calculate-engagement-scores'),
-    );
-    if (response.statusCode == 200) {
-      return Map<String, dynamic>.from(jsonDecode(response.body));
-    } else {
-      throw Exception('Failed to fetch engagement leaderboard');
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/analytics/leaderboard'),
+      ).timeout(const Duration(seconds: 20)); // Longer timeout for leaderboard
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data is Map<String, dynamic>) {
+          return data;
+        }
+        throw Exception('Expected Map but got ${data.runtimeType}');
+      }
+      throw Exception('Failed with status ${response.statusCode}: ${response.body}');
+    } catch (e) {
+      print("Leaderboard error: $e");
+      rethrow;
     }
   }
 }

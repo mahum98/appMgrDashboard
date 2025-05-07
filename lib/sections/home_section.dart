@@ -309,11 +309,12 @@ class _HomeSectionState extends State<HomeSection> {
                     ),
                   ),
                 ),
-                Icon(
-                  icon,
-                  size: 24,
-                  color: Colors.white.withValues(alpha: 0.9),
-                ),
+      Icon(
+        icon,
+        size: 24,
+        color: Colors.white.withOpacity(0.9),
+      ),
+
               ],
             ),
             Text(

@@ -64,14 +64,16 @@ class NavigationMenu extends StatelessWidget {
               children: [
                 _buildNavItem(Icons.dashboard_outlined, 'Dashboard', 0, context, showLabels),
                 _buildNavItem(Icons.people_outline, 'Users', 1, context, showLabels),
-                _buildNavItem(Icons.calendar_today_outlined, 'Calendar', 2, context, showLabels),
-             //   _buildNavItem(Icons.inbox_outlined, 'Requests', 3, context, showLabels),
-                _buildNavItem(Icons.event_outlined, 'Events', 4, context, showLabels),
-                _buildNavItem(Icons.bar_chart_outlined, 'Reports', 5, context, showLabels),
-                _buildNavItem(Icons.groups_outlined, 'Clubs', 6, context, showLabels),
+                _buildNavItem(Icons.stars_outlined, 'Leaderboard', 2, context, showLabels),
+                _buildNavItem(Icons.multiline_chart, 'Engagement', 3, context, showLabels),
+                _buildNavItem(Icons.calendar_today_outlined, 'Calendar', 4, context, showLabels),
+                _buildNavItem(Icons.inbox_outlined, 'Requests', 5, context, showLabels),
+                _buildNavItem(Icons.event_outlined, 'Events', 6, context, showLabels),
+                _buildNavItem(Icons.content_paste_sharp, 'Reports', 7, context, showLabels),
+                _buildNavItem(Icons.groups_outlined, 'Clubs',8, context, showLabels),
                 const Divider(height: 32),
-                _buildNavItem(Icons.settings_outlined, 'Settings', 7, context, showLabels), // Replaced "About" with "Settings"
-                _buildNavItem(Icons.help_outline, 'Help', 8, context, showLabels),
+                _buildNavItem(Icons.settings_outlined, 'Settings', 9, context, showLabels), // Replaced "About" with "Settings"
+                _buildNavItem(Icons.help_outline, 'Help', 10, context, showLabels),
               ],
             ),
           ),
