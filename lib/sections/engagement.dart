@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
 import '../services/analytics_service.dart';
 
 class EngagementPage extends StatefulWidget {
@@ -22,7 +23,6 @@ class _EngagementPageState extends State<EngagementPage> {
     super.initState();
     _loadReports();
   }
-
 
   Future<void> _loadReports() async {
     setState(() {
@@ -51,7 +51,6 @@ class _EngagementPageState extends State<EngagementPage> {
     }
   }
 
-
   Widget _buildLoading() {
     return const Center(child: CircularProgressIndicator());
   }
@@ -63,14 +62,12 @@ class _EngagementPageState extends State<EngagementPage> {
         children: [
           Text(errorMessage!, style: const TextStyle(color: Colors.red)),
           const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: _loadReports,
-            child: const Text('Retry'),
-          ),
+          ElevatedButton(onPressed: _loadReports, child: const Text('Retry')),
         ],
       ),
     );
   }
+
   Widget _buildSentimentChart() {
     final dist = sentiment['sentiment_distribution'] ?? {};
     if (dist.isEmpty) return const SizedBox();
@@ -82,7 +79,10 @@ class _EngagementPageState extends State<EngagementPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Campus Sentiment Summary', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Campus Sentiment Summary',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 200,
@@ -129,8 +129,10 @@ class _EngagementPageState extends State<EngagementPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Retention (Single vs Repeat Attendees)',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Retention (Single vs Repeat Attendees)',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 200,
@@ -169,16 +171,22 @@ class _EngagementPageState extends State<EngagementPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Low Turnout Events (< 50%)',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Low Turnout Events (< 50%)',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 12),
-            ...dropoffEvents.map((e) => ListTile(
-              title: Text(e['eventName'] ?? 'Unnamed'),
-              subtitle: Text(
-                  'Registered: ${e['registered'] ?? 0}, Attended: ${e['attended'] ?? 0}'
+            ...dropoffEvents.map(
+              (e) => ListTile(
+                title: Text(e['eventName'] ?? 'Unnamed'),
+                subtitle: Text(
+                  'Registered: ${e['registered'] ?? 0}, Attended: ${e['attended'] ?? 0}',
+                ),
+                trailing: Text(
+                  '${(e['turnout_percentage'] ?? 0).toStringAsFixed(1)}%',
+                ),
               ),
-              trailing: Text('${(e['turnout_percentage'] ?? 0).toStringAsFixed(1)}%'),
-            )),
+            ),
           ],
         ),
       ),
@@ -195,16 +203,20 @@ class _EngagementPageState extends State<EngagementPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Top Feedback Tags', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Top Feedback Tags',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
-              children: tagCloud.map((tag) {
-                return Chip(
-                  label: Text('${tag['word']} (${tag['count']})'),
-                  backgroundColor: Colors.blue.shade100,
-                );
-              }).toList(),
+              children:
+                  tagCloud.map((tag) {
+                    return Chip(
+                      label: Text('${tag['word']} (${tag['count']})'),
+                      backgroundColor: Colors.blue.shade100,
+                    );
+                  }).toList(),
             ),
           ],
         ),
@@ -218,18 +230,19 @@ class _EngagementPageState extends State<EngagementPage> {
       appBar: AppBar(title: const Text('Analytics Reports')),
       body: RefreshIndicator(
         onRefresh: _loadReports,
-        child: isLoading
-            ? _buildLoading()
-            : errorMessage != null
-            ? _buildError()
-            : ListView(
-          children: [
-            _buildSentimentChart(),
-            _buildRetentionChart(),
-            _buildDropoffList(),
-            _buildTagCloud(),
-          ],
-        ),
+        child:
+            isLoading
+                ? _buildLoading()
+                : errorMessage != null
+                ? _buildError()
+                : ListView(
+                  children: [
+                    _buildSentimentChart(),
+                    _buildRetentionChart(),
+                    _buildDropoffList(),
+                    _buildTagCloud(),
+                  ],
+                ),
       ),
     );
   }

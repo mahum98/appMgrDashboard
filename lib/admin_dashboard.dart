@@ -106,7 +106,11 @@ class _AdminDashboardState extends State<AdminDashboard>
     }
   }
 
-  void _showConfirmationDialog({required String title, required String content, required VoidCallback onConfirm,}) {
+  void _showConfirmationDialog({
+    required String title,
+    required String content,
+    required VoidCallback onConfirm,
+  }) {
     if (!mounted) return;
     showDialog(
       context: context,
@@ -302,7 +306,7 @@ class _AdminDashboardState extends State<AdminDashboard>
           gradient: LinearGradient(
             colors: [
               AppTheme.primaryColor,
-              AppTheme.primaryColor.withOpacity(0.8),
+              AppTheme.primaryColor.withValues(alpha: 0.8),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,

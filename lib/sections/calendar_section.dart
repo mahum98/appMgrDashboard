@@ -137,7 +137,7 @@ class _CalendarSectionState extends State<CalendarSection> {
             );
 
             final jsonData = jsonEncode({
-              'semester': _semesterController.text.trim(),
+              'semester': _semesterController.text.trim().toLowerCase(),
               'officialEvents': officialEvents,
               'holidays': holidays,
               'examPeriods': examPeriods,
@@ -223,7 +223,10 @@ class _CalendarSectionState extends State<CalendarSection> {
     }
 
     try {
-      final semesterId = _semesterController.text.trim().replaceAll(' ', '');
+      final semesterId = _semesterController.text
+          .trim()
+          .toLowerCase()
+          .replaceAll(' ', '');
       final calendarData = jsonDecode(_jsonData!) as Map<String, dynamic>;
       calendarData.addAll({
         'updatedBy': FirebaseAuth.instance.currentUser?.email,
@@ -283,7 +286,10 @@ class _CalendarSectionState extends State<CalendarSection> {
     }
 
     try {
-      final semesterId = _semesterController.text.trim().replaceAll(' ', '');
+      final semesterId = _semesterController.text
+          .trim()
+          .toLowerCase()
+          .replaceAll(' ', '');
       final date = _parseDate(_dateController.text);
       if (date == null) {
         widget.onShowSnackBar('Invalid date format. Use yyyy-mm-dd.');
@@ -347,7 +353,10 @@ class _CalendarSectionState extends State<CalendarSection> {
   void initState() {
     super.initState();
     _semesterController.addListener(() {
-      final semesterId = _semesterController.text.trim().replaceAll(' ', '');
+      final semesterId = _semesterController.text
+          .trim()
+          .toLowerCase()
+          .replaceAll(' ', '');
       if (semesterId.isNotEmpty) {
         _loadEvents(semesterId);
       } else {
@@ -505,8 +514,8 @@ class _CalendarSectionState extends State<CalendarSection> {
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: TableCalendar(
-                  firstDay: DateTime.utc(2023, 1, 1),
-                  lastDay: DateTime.utc(2026, 12, 31),
+                  firstDay: DateTime.utc(DateTime.now().year - 3, 1, 1),
+                  lastDay: DateTime.utc(DateTime.now().year + 3, 12, 31),
                   focusedDay: _focusedDay,
                   calendarFormat: _calendarFormat,
                   selectedDayPredicate: (day) => isSameDay(_selectedDay, day),

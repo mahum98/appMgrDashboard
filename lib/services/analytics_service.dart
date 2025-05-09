@@ -1,9 +1,10 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class ReportService {
-  static const String baseUrl = 'http://localhost:5000';
-
+  static const String baseUrl = // 'http://localhost:5000';
+      'https://event-prediction-unihub-fb067f672467.herokuapp.com';
 
   static Map<String, dynamic> _handleResponse(http.Response response) {
     if (response.statusCode != 200) {
@@ -11,7 +12,6 @@ class ReportService {
     }
     return json.decode(response.body) as Map<String, dynamic>;
   }
-
 
   static Future<Map<String, dynamic>> getAdminSentimentReport() async {
     try {
@@ -24,19 +24,24 @@ class ReportService {
     }
   }
 
-  static Future<Map<String, dynamic>> getClubSentimentReport(String clubId) async {
+  static Future<Map<String, dynamic>> getClubSentimentReport(
+    String clubId,
+  ) async {
     try {
       final url = Uri.parse('$baseUrl/analytics/club/sentiment-report');
-      final res = await http.post(url,
-          body: json.encode({'clubID': clubId}),
-          headers: {'Content-Type': 'application/json'}).timeout(const Duration(seconds: 10));
+      final res = await http
+          .post(
+            url,
+            body: json.encode({'clubID': clubId}),
+            headers: {'Content-Type': 'application/json'},
+          )
+          .timeout(const Duration(seconds: 10));
       final decoded = await _handleResponse(res);
       return decoded;
     } catch (e) {
       throw Exception('Failed to get club sentiment report: $e');
     }
   }
-
 
   static Future<Map<String, dynamic>> getRetentionStats() async {
     try {
@@ -55,43 +60,70 @@ class ReportService {
       final res = await http.get(url).timeout(const Duration(seconds: 10));
 
       if (res.statusCode == 500) {
-        final errorResponse = json.decode(res.body) as Map<String, dynamic>;
-        throw Exception('Backend error: ${errorResponse['error']}');
+        final err = json.decode(res.body) as Map<String, dynamic>;
+        throw Exception('Backend error: ${err['error']}');
       }
-
       if (res.statusCode != 200) {
         throw Exception('Request failed with status: ${res.statusCode}');
       }
 
-      // Parse the response - should be a direct list of word-count objects
-      final decoded = json.decode(res.body) as List;
+      // Decode the whole response as a Map
+      final Map<String, dynamic> decoded =
+          json.decode(res.body) as Map<String, dynamic>;
 
-      print('Tag cloud response (${decoded.length} items): ${decoded.take(3)}...');
+      // Extract the "tags" list
+      final List<dynamic> rawTags = decoded['tags'] ?? [];
+      final tags = rawTags.whereType<Map<String, dynamic>>().toList(
+        growable: false,
+      );
 
-      return decoded.cast<Map<String, dynamic>>();
+      print('Tag cloud response (${tags.length} tags)');
+
+      return tags;
     } catch (e) {
       print('Tag cloud error: $e');
-      throw Exception('Failed to get tag cloud: ${e.toString()}');
+      throw Exception('Failed to get tag cloud: $e');
     }
   }
 
   static Future<List<Map<String, dynamic>>> getDropoffEvents() async {
-  try {
-  final url = Uri.parse('$baseUrl/analytics/dropoff-events');
-  final res = await http.get(url).timeout(const Duration(seconds: 10));
-  final decoded = await _handleResponse(res);
+    try {
+      final url = Uri.parse('$baseUrl/analytics/dropoff-events');
+      final res = await http.get(url).timeout(const Duration(seconds: 10));
 
-  // Handle response format
-  if (decoded.containsKey('events') && decoded['events'] is List) {
-  return List<Map<String, dynamic>>.from(decoded['events'] as List);
-  }
-  if (decoded.containsKey('data') && decoded['data'] is List) {
-  return List<Map<String, dynamic>>.from(decoded['data'] as List);
-  }
-  return [];
-  } catch (e) {
-  throw Exception('Failed to get dropoff events: $e');
-  }
+      if (res.statusCode == 500) {
+        final err = json.decode(res.body) as Map<String, dynamic>;
+        throw Exception('Backend error: ${err['error']}');
+      }
+      if (res.statusCode != 200) {
+        throw Exception('Request failed with status: ${res.statusCode}');
+      }
+
+      // Decode raw JSON
+      final decoded = json.decode(res.body);
+
+      // Case 1: backend returns a plain list: [{…}, {…}]
+      if (decoded is List) {
+        return decoded.whereType<Map<String, dynamic>>().toList(
+          growable: false,
+        );
+      }
+
+      // Case 2: wrapped in an object (e.g. {"data": […]} or {"events": […]})
+      if (decoded is Map<String, dynamic>) {
+        if (decoded['events'] is List) {
+          return List<Map<String, dynamic>>.from(decoded['events']);
+        }
+        if (decoded['data'] is List) {
+          return List<Map<String, dynamic>>.from(decoded['data']);
+        }
+      }
+
+      // Fallback: empty list
+      return [];
+    } catch (e) {
+      throw Exception('Failed to get dropoff events: $e');
+    }
   }
 
   static Future<Map<String, dynamic>> getEngagementScores() async {
