@@ -119,7 +119,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                       subtitle: Text(
                         isClub
                             ? 'Hosted ${entry['eventsHosted']} events'
-                            : 'Score details below',
+                            : ' ',
                       ),
                       trailing: Chip(label: Text('$score'), elevation: 2),
                     );
