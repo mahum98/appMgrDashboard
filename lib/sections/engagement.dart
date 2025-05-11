@@ -73,19 +73,27 @@ class _EngagementPageState extends State<EngagementPage> {
     if (dist.isEmpty) return const SizedBox();
 
     return Card(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Campus Sentiment Summary',
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: const [
+                Icon(Icons.mood, color: Colors.green),
+                SizedBox(width: 8),
+                Text(
+                  'Campus Sentiment Summary',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             SizedBox(
-              height: 200,
+              height: 180,
               child: PieChart(
                 PieChartData(
                   sections: [
@@ -105,8 +113,8 @@ class _EngagementPageState extends State<EngagementPage> {
                       title: 'Negative',
                     ),
                   ],
-                  centerSpaceRadius: 30,
-                  sectionsSpace: 3,
+                  centerSpaceRadius: 40,
+                  sectionsSpace: 4,
                 ),
               ),
             ),
@@ -119,23 +127,30 @@ class _EngagementPageState extends State<EngagementPage> {
   Widget _buildRetentionChart() {
     final single = retention['single_event_attendees'] ?? 0;
     final repeat = retention['repeat_event_attendees'] ?? 0;
-
     if (single == 0 && repeat == 0) return const SizedBox();
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Retention (Single vs Repeat Attendees)',
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: const [
+                Icon(Icons.repeat, color: Colors.blue),
+                SizedBox(width: 8),
+                Text(
+                  'Retention Summary',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             SizedBox(
-              height: 200,
+              height: 180,
               child: PieChart(
                 PieChartData(
                   sections: [
@@ -150,8 +165,8 @@ class _EngagementPageState extends State<EngagementPage> {
                       title: 'Repeat',
                     ),
                   ],
-                  centerSpaceRadius: 30,
-                  sectionsSpace: 3,
+                  centerSpaceRadius: 40,
+                  sectionsSpace: 4,
                 ),
               ),
             ),
@@ -165,15 +180,23 @@ class _EngagementPageState extends State<EngagementPage> {
     if (dropoffEvents.isEmpty) return const SizedBox();
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Low Turnout Events (< 50%)',
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: const [
+                Icon(Icons.warning, color: Colors.deepOrange),
+                SizedBox(width: 8),
+                Text(
+                  'Low Turnout Events (< 50%)',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             ...dropoffEvents.map(
@@ -197,24 +220,34 @@ class _EngagementPageState extends State<EngagementPage> {
     if (tagCloud.isEmpty) return const SizedBox();
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Top Feedback Tags',
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: const [
+                Icon(Icons.tag, color: Colors.purple),
+                SizedBox(width: 8),
+                Text(
+                  'Top Feedback Tags',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Wrap(
-              spacing: 8,
+              spacing: 10,
+              runSpacing: 10,
               children:
                   tagCloud.map((tag) {
                     return Chip(
                       label: Text('${tag['word']} (${tag['count']})'),
-                      backgroundColor: Colors.blue.shade100,
+                      backgroundColor: Colors.purple.shade50,
+                      labelStyle: const TextStyle(color: Colors.black87),
                     );
                   }).toList(),
             ),

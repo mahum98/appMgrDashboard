@@ -1,5 +1,6 @@
 import 'package:appmgr_dashboard/services/leaderboard_service.dart';
 import 'package:appmgr_dashboard/user.dart';
+import 'package:appmgr_dashboard/user_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -14,8 +15,10 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
   List<dynamic> topClubs = [];
   List<dynamic> topStudents = [];
   Map<String, String> _nameCache = {};
+  Map<String, String> _avatarCache = {};
   bool _loading = true;
   bool _hasError = false;
+  bool _sortByScore = true;
 
   @override
   void initState() {
@@ -38,19 +41,40 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
       setState(() {
         topClubs = payload['topClubs'] ?? [];
         topStudents = payload['topStudents'] ?? [];
+        _sortData();
+        _loading = false; // Ensure loading is set to false on success
       });
     } catch (e) {
       if (!mounted) return;
       debugPrint('Error loading leaderboard: $e');
       setState(() {
         _hasError = true;
+        _loading = false; // Ensure loading is reset even on error
       });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-        });
-      }
+    }
+  }
+
+  void _sortData() {
+    if (_sortByScore) {
+      topClubs.sort(
+        (a, b) =>
+            (b['engagementScore'] ?? 0).compareTo(a['engagementScore'] ?? 0),
+      );
+      topStudents.sort(
+        (a, b) =>
+            (b['engagementScore'] ?? 0).compareTo(a['engagementScore'] ?? 0),
+      );
+    } else {
+      topClubs.sort(
+        (a, b) => (_nameCache[a['clubID']] ?? '').compareTo(
+          _nameCache[b['clubID']] ?? '',
+        ),
+      );
+      topStudents.sort(
+        (a, b) => (_nameCache[a['userID']] ?? '').compareTo(
+          _nameCache[b['userID']] ?? '',
+        ),
+      );
     }
   }
 
@@ -74,6 +98,42 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     }
   }
 
+  Future<String> _getAvatarUrl(String id, bool isClub) async {
+    if (_avatarCache.containsKey(id)) return _avatarCache[id]!;
+    try {
+      String avatar;
+      if (isClub) {
+        final doc =
+            await FirebaseFirestore.instance.collection('clubs').doc(id).get();
+        avatar =
+            doc.data()?['profilePicture'] ?? 'https://via.placeholder.com/150';
+      } else {
+        final user = await StudentUser.fetchUser(id);
+        avatar = user.profilePicture ?? 'https://via.placeholder.com/150';
+      }
+      _avatarCache[id] = avatar;
+      return avatar;
+    } catch (_) {
+      return 'https://via.placeholder.com/150';
+    }
+  }
+
+  double _getMaxScore(List<dynamic> data) {
+    if (data.isEmpty) return 100; // Default max if no data
+    return data
+        .map((e) => (e['engagementScore'] ?? 0).toDouble())
+        .reduce((a, b) => a > b ? a : b);
+  }
+
+  double _getAverageScore(List<dynamic> data) {
+    if (data.isEmpty) return 0.0; // Return 0.0 for empty data
+    final totalScore = data.fold(
+      0.0,
+      (sum, item) => sum + (item['engagementScore'] ?? 0).toDouble(),
+    );
+    return totalScore / data.length;
+  }
+
   Widget _buildSection(String title, List<dynamic> data, bool isClub) {
     if (data.isEmpty) {
       return Padding(
@@ -84,80 +144,203 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
         ),
       );
     }
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: data.length,
-              separatorBuilder: (_, __) => const Divider(),
-              itemBuilder: (context, index) {
-                final entry = data[index];
-                final id = isClub ? entry['clubID'] : entry['userID'];
-                final score = entry['engagementScore'];
-                final rank = index + 1;
-                return FutureBuilder<String>(
-                  future: _getDisplayName(id, isClub),
-                  builder: (context, snapshot) {
-                    final name =
-                        snapshot.data ?? (isClub ? 'Club $id' : 'User $id');
-                    return ListTile(
-                      leading: CircleAvatar(
-                        child: Text(
-                          '$rank',
-                          style: const TextStyle(color: Colors.white),
-                        ),
+
+    final averageScore = _getAverageScore(data); // Use max score as benchmark
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 12),
+          ...data.asMap().entries.map((entry) {
+            final index = entry.key;
+            final item = entry.value;
+            final id = isClub ? item['clubID'] : item['userID'];
+            final score = (item['engagementScore'] ?? 0).toDouble();
+            final rank = index + 1;
+            final progress =
+                averageScore != 0
+                    ? (score / averageScore).clamp(0.0, 1.0)
+                    : 0.0;
+            return FutureBuilder<List<String>>(
+              future: Future.wait([
+                _getDisplayName(id, isClub),
+                _getAvatarUrl(id, isClub),
+              ]),
+              builder: (context, snapshot) {
+                final name =
+                    snapshot.data?[0] ?? (isClub ? 'Club $id' : 'User $id');
+                final avatar =
+                    snapshot.data?[1] ?? 'https://via.placeholder.com/150';
+                return GestureDetector(
+                  onTap:
+                      isClub
+                          ? null
+                          : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => UserInformationPage(userId: id),
+                            ),
+                          ),
+                  child: Card(
+                    margin: const EdgeInsets.symmetric(vertical: 6),
+                    elevation: rank == 1 ? 8 : 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: CircleAvatar(
+                              backgroundImage: NetworkImage(avatar),
+                              radius: 24,
+                            ),
+                            title: Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: getRankColor(rank),
+                                  radius: 14,
+                                  child: Text(
+                                    '$rank',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Tooltip(
+                                message:
+                                    isClub
+                                        ? 'Score = (Attendees × 2) + (Feedback ? 5 : 0) per event'
+                                        : 'Score = (Likes × 1) + (Registrations × 2) + (Attendance × 3) + (Feedbacks × 4)',
+                                child: Text(
+                                  isClub
+                                      ? 'Score: $score - Events & activity'
+                                      : 'Score: $score - Participation',
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ),
+                            ),
+                            trailing: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.star, color: Colors.amber),
+                                Text(
+                                  '$score',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 10,
+                            backgroundColor: Colors.grey.shade200,
+                            color: getRankColor(rank),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ],
                       ),
-                      title: Text(name),
-                      subtitle: Text(
-                        isClub
-                            ? 'Hosted ${entry['eventsHosted']} events'
-                            : 'Score details below',
-                      ),
-                      trailing: Chip(label: Text('$score'), elevation: 2),
-                    );
-                  },
+                    ),
+                  ),
                 );
               },
-            ),
-          ],
-        ),
+            );
+          }),
+        ],
       ),
     );
+  }
+
+  Color getRankColor(int rank) {
+    switch (rank) {
+      case 1:
+        return const Color(0xFFFFD700); // Gold
+      case 2:
+        return const Color(0xFFC0C0C0); // Silver
+      case 3:
+        return const Color(0xFFCD7F32); // Bronze
+      default:
+        return Colors.deepPurple;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Leaderboard')),
+      appBar: AppBar(
+        title: const Text('Leaderboard'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: fetchLeaderboard,
+            tooltip: 'Refresh Leaderboard',
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: fetchLeaderboard,
         child:
             _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(),
+                      SizedBox(height: 16),
+                      Text('Loading the leaderboard...'),
+                    ],
+                  ),
+                )
                 : _hasError
                 ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     const SizedBox(height: 80),
-                    Center(
-                      child: Text(
-                        'Failed to load leaderboard.',
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
+                    Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: Colors.red.shade300,
                     ),
                     const SizedBox(height: 16),
                     Center(
-                      child: ElevatedButton(
+                      child: Text(
+                        'Failed to load leaderboard.',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Center(
+                      child: ElevatedButton.icon(
                         onPressed: fetchLeaderboard,
-                        child: const Text('Retry'),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Retry'),
                       ),
                     ),
                   ],
@@ -165,8 +348,10 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                 : ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
+                    const SizedBox(height: 16),
                     _buildSection('🏆 Top Clubs', topClubs, true),
                     _buildSection('🥇 Top Students', topStudents, false),
+                    const SizedBox(height: 16),
                   ],
                 ),
       ),
