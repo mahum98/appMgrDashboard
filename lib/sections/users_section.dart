@@ -186,7 +186,7 @@ class _UsersSectionState extends State<UsersSection> {
       onSearch: () => setState(() {}),
       content: SizedBox(
         height:
-            MediaQuery.of(context).size.height - 200, // Added height constraint
+            MediaQuery.of(context).size.height - 150, // Added height constraint
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
