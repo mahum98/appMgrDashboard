@@ -127,14 +127,12 @@ class UserCollection {
   /// Fetches registered event IDs for a user
   Future<List<String>> getRegisteredEventIDs(String userId) async {
     try {
-      final userDoc = await usersCollection.doc(userId).get();
-      if (!userDoc.exists) {
+      final userDoc =
+          await usersCollection.doc(userId).collection('calendar').get();
+      if (userDoc.docs.isEmpty) {
         return [];
       }
-      final data = userDoc.data() as Map<String, dynamic>?;
-      return data?['registeredEvents'] is List
-          ? List<String>.from(data!['registeredEvents'])
-          : [];
+      return userDoc.docs.map((doc) => doc.id).toList();
     } catch (e) {
       throw Exception('Error fetching registered events: $e');
     }
@@ -194,7 +192,7 @@ class UserCollection {
       // Store the message
       final messageDocRef = chatDocRef.collection('messages').doc();
       await messageDocRef.set({
-        'msgId': messageDocRef.id,
+        //'msgId': messageDocRef.id,
         'senderId': currentUserId,
         'senderName': 'App Manager-$senderName',
         'text': message,
@@ -207,6 +205,7 @@ class UserCollection {
         'text_message',
         'You have a new message from App Manager',
         onShowSnackBar,
+        {'chatId': chatDocRef.id},
       ).catchError((e) => print('Notification failed: $e'));
     } catch (e) {
       print(e);
@@ -220,6 +219,7 @@ class UserCollection {
     String type,
     String message,
     void Function(String) onShowSnackBar,
+    Map<String, dynamic>? payload,
   ) async {
     try {
       final firestore = FirebaseFirestore.instance;
@@ -232,6 +232,8 @@ class UserCollection {
         'message': message,
         'timestamp': DateFormat('MMM d, yyyy, h:mm a').format(DateTime.now()),
         'isRead': false,
+        'payload':
+            type == 'club_rejection' ? {'reason': payload!['reason']} : {},
       });
     } catch (e) {
       onShowSnackBar('Error sending notification: $e');

@@ -147,7 +147,7 @@ class RequestsSection extends StatelessWidget {
                             ).format((data['timestamp'] as Timestamp).toDate())
                             : 'N/A';
                     final clubId =
-                        data['clubID'] as String? ?? 'unknown_club_id';
+                        data['clubId'] as String? ?? 'unknown_club_id';
                     final creatorId =
                         data['clubCreatorId'] as String? ??
                         'unknown_creator_id';
@@ -493,9 +493,10 @@ class RequestsSection extends StatelessWidget {
   Future<void> _sendRejectionNotification(String creatorId) async {
     await userCollection.notifyUser(
       creatorId,
-      'club_notification',
+      'club_rejection',
       'Club Creation request has been rejected',
       onShowSnackBar,
+      {},
     );
   }
 

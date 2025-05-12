@@ -66,9 +66,12 @@ class _ReportsSectionState extends State<ReportsSection> {
                       style: const TextStyle(color: Colors.red),
                     );
                   }
-                  final reports = snapshot.data!.docs
-                      .where((doc) => _filterReport(doc, _searchController.text))
-                      .toList();
+                  final reports =
+                      snapshot.data!.docs
+                          .where(
+                            (doc) => _filterReport(doc, _searchController.text),
+                          )
+                          .toList();
                   if (reports.isEmpty) {
                     return _buildEmptyWidget('No reports found');
                   }
@@ -90,17 +93,26 @@ class _ReportsSectionState extends State<ReportsSection> {
     if (searchText.isEmpty) return true;
     final data = report.data() as Map<String, dynamic>;
     final lowerSearch = searchText.toLowerCase();
-    return (data['reporterName']?.toString().toLowerCase().contains(lowerSearch) ?? false) ||
-        (data['targetName']?.toString().toLowerCase().contains(lowerSearch) ?? false) ||
-        (data['targetType']?.toString().toLowerCase().contains(lowerSearch) ?? false) ||
-        (data['description']?.toString().toLowerCase().contains(lowerSearch) ?? false);
+    return (data['reporterName']?.toString().toLowerCase().contains(
+              lowerSearch,
+            ) ??
+            false) ||
+        (data['targetName']?.toString().toLowerCase().contains(lowerSearch) ??
+            false) ||
+        (data['targetType']?.toString().toLowerCase().contains(lowerSearch) ??
+            false) ||
+        (data['description']?.toString().toLowerCase().contains(lowerSearch) ??
+            false);
   }
 
   void _onSearch() {
     setState(() {});
   }
 
-  Widget _buildReportTable(BuildContext context, List<QueryDocumentSnapshot> reports) {
+  Widget _buildReportTable(
+    BuildContext context,
+    List<QueryDocumentSnapshot> reports,
+  ) {
     return Container(
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -120,41 +132,81 @@ class _ReportsSectionState extends State<ReportsSection> {
         child: DataTable(
           columnSpacing: 24,
           dataRowHeight: 60,
-          headingRowColor: MaterialStateProperty.all(AppTheme.primaryColor.withOpacity(0.05)),
+          headingRowColor: MaterialStateProperty.all(
+            AppTheme.primaryColor.withOpacity(0.05),
+          ),
           decoration: BoxDecoration(
             border: Border(right: BorderSide(color: Colors.grey[300]!)),
           ),
           columns: [
             DataColumn(
-              label: Text('Reporter',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              label: Text(
+                'Reporter',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
             DataColumn(
-              label: Text('Target',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              label: Text(
+                'Target',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
             DataColumn(
-              label: Text('Type',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              label: Text(
+                'Type',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
             DataColumn(
-              label: Text('Description',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              label: Text(
+                'Description',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
             DataColumn(
-              label: Text('Date',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              label: Text(
+                'Date',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
             DataColumn(
-              label: Text('Status',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              label: Text(
+                'Status',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
             DataColumn(
-              label: Text('Actions',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              label: Text(
+                'Actions',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
           ],
-          rows: reports.map((report) => _buildReportRow(context, report)).toList(),
+          rows:
+              reports
+                  .map((report) => _buildReportRow(context, report))
+                  .toList(),
         ),
       ),
     );
@@ -170,36 +222,66 @@ class _ReportsSectionState extends State<ReportsSection> {
 
     return DataRow(
       cells: [
-        DataCell(Text(data['reporterName'] ?? 'N/A', style: TextStyle(color: Colors.grey[800]))),
-        DataCell(Text(data['targetName'] ?? 'N/A', style: TextStyle(color: Colors.grey[800]))),
-        DataCell(Text(data['targetType'] ?? 'N/A', style: TextStyle(color: Colors.grey[800]))),
-        DataCell(Text(data['description'] ?? 'N/A', style: TextStyle(color: Colors.grey[800]))),
-        DataCell(Text(DateFormat('MMM d, yyyy').format(timestamp),
-            style: TextStyle(color: Colors.grey[800]))),
+        DataCell(
+          Text(
+            data['reporterName'] ?? 'N/A',
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
+        DataCell(
+          Text(
+            data['targetName'] ?? 'N/A',
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
+        DataCell(
+          Text(
+            data['targetType'] ?? 'N/A',
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
+        DataCell(
+          Text(
+            data['description'] ?? 'N/A',
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
+        DataCell(
+          Text(
+            DateFormat('MMM d, yyyy').format(timestamp),
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
         DataCell(Text(status, style: TextStyle(color: Colors.grey[800]))),
         DataCell(
           showActions
               ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ElevatedButton(
-                onPressed: () => _resolveReport(reportId, reporterId),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                ),
-                child: const Text('Resolve'),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: () => _rejectReport(reportId, reporterId),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                ),
-                child: const Text('Reject'),
-              ),
-            ],
-          )
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => _resolveReport(reportId, reporterId),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    child: const Text('Resolve'),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () => _rejectReport(reportId, reporterId),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    child: const Text('Reject'),
+                  ),
+                ],
+              )
               : const SizedBox.shrink(),
         ),
       ],
@@ -240,6 +322,7 @@ class _ReportsSectionState extends State<ReportsSection> {
         'report_response',
         'Your report has been resolved.',
         widget.onShowSnackBar,
+        {},
       );
       widget.onShowSnackBar('Report resolved successfully');
       setState(() {});
@@ -260,6 +343,7 @@ class _ReportsSectionState extends State<ReportsSection> {
         'report_response',
         'Your report has been rejected.',
         widget.onShowSnackBar,
+        {},
       );
       widget.onShowSnackBar('Report rejected successfully');
       setState(() {});

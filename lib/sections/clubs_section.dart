@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 class ClubsSection extends StatefulWidget {
   final void Function(String) onShowSnackBar;
 
-  const ClubsSection({required this.onShowSnackBar, Key? key}) : super(key: key);
+  const ClubsSection({required this.onShowSnackBar, Key? key})
+    : super(key: key);
 
   @override
   State<ClubsSection> createState() => _ClubsSectionState();
@@ -52,7 +53,8 @@ class _ClubsSectionState extends State<ClubsSection> {
             ),
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance.collection('clubs').snapshots(),
+                stream:
+                    FirebaseFirestore.instance.collection('clubs').snapshots(),
                 builder: (context, snapshot) {
                   if (!snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
@@ -63,9 +65,12 @@ class _ClubsSectionState extends State<ClubsSection> {
                       style: const TextStyle(color: Colors.red),
                     );
                   }
-                  final clubs = snapshot.data!.docs
-                      .where((doc) => _filterClub(doc, _searchController.text))
-                      .toList();
+                  final clubs =
+                      snapshot.data!.docs
+                          .where(
+                            (doc) => _filterClub(doc, _searchController.text),
+                          )
+                          .toList();
                   if (clubs.isEmpty) {
                     return _buildEmptyWidget('No clubs found');
                   }
@@ -83,16 +88,22 @@ class _ClubsSectionState extends State<ClubsSection> {
     if (searchText.isEmpty) return true;
     final data = club.data() as Map<String, dynamic>;
     final lowerSearch = searchText.toLowerCase();
-    return (data['clubName']?.toString().toLowerCase().contains(lowerSearch) ?? false) ||
-        (data['description']?.toString().toLowerCase().contains(lowerSearch) ?? false) ||
-        (data['status']?.toString().toLowerCase().contains(lowerSearch) ?? false);
+    return (data['clubName']?.toString().toLowerCase().contains(lowerSearch) ??
+            false) ||
+        (data['description']?.toString().toLowerCase().contains(lowerSearch) ??
+            false) ||
+        (data['status']?.toString().toLowerCase().contains(lowerSearch) ??
+            false);
   }
 
   void _onSearch() {
     setState(() {});
   }
 
-  Widget _buildClubTable(BuildContext context, List<QueryDocumentSnapshot> clubs) {
+  Widget _buildClubTable(
+    BuildContext context,
+    List<QueryDocumentSnapshot> clubs,
+  ) {
     return Container(
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -100,7 +111,7 @@ class _ClubsSectionState extends State<ClubsSection> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 6,
             offset: const Offset(0, 3),
@@ -109,36 +120,71 @@ class _ClubsSectionState extends State<ClubsSection> {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columnSpacing: 24,
-          dataRowHeight: 60,
-          headingRowColor: MaterialStateProperty.all(AppTheme.primaryColor.withOpacity(0.05)),
-          decoration: BoxDecoration(
-            border: Border(right: BorderSide(color: Colors.grey[300]!)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: MediaQuery.of(context).size.width - 32,
           ),
-          columns: [
-            DataColumn(
-              label: Text('Name',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            child: DataTable(
+              columnSpacing: 24,
+              dataRowHeight: 60,
+              headingRowColor: WidgetStateProperty.all(
+                AppTheme.primaryColor.withValues(alpha: 0.05),
+              ),
+              decoration: BoxDecoration(
+                border: Border(right: BorderSide(color: Colors.grey[300]!)),
+              ),
+              columns: [
+                DataColumn(
+                  label: Text(
+                    'Name',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'Members',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'Description',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'Status',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'Actions',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                ),
+              ],
+              rows: clubs.map((club) => _buildClubRow(context, club)).toList(),
             ),
-            DataColumn(
-              label: Text('Members',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
-            ),
-            DataColumn(
-              label: Text('Description',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
-            ),
-            DataColumn(
-              label: Text('Status',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
-            ),
-            DataColumn(
-              label: Text('Actions',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
-            ),
-          ],
-          rows: clubs.map((club) => _buildClubRow(context, club)).toList(),
+          ),
         ),
       ),
     );
@@ -149,21 +195,40 @@ class _ClubsSectionState extends State<ClubsSection> {
     final status = data['status'] ?? 'pending';
     return DataRow(
       cells: [
-        DataCell(Text(data['clubName'] ?? 'N/A', style: TextStyle(color: Colors.grey[800]))),
-        DataCell(Text((data['memberCount'] ?? 0).toString(),
-            style: TextStyle(color: Colors.grey[800]))),
-        DataCell(Text(data['description'] ?? 'N/A', style: TextStyle(color: Colors.grey[800]))),
+        DataCell(
+          Text(
+            data['clubName'] ?? 'N/A',
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
+        DataCell(
+          Text(
+            (data['memberCount'] ?? 0).toString(),
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
+        DataCell(
+          Text(
+            data['description'] ?? 'N/A',
+            style: TextStyle(color: Colors.grey[800]),
+          ),
+        ),
         DataCell(Text(status, style: TextStyle(color: Colors.grey[800]))),
         DataCell(
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (status == 'pending' || status == 'suspended' || status == 'deactivated')
+              if (status == 'pending' ||
+                  status == 'suspended' ||
+                  status == 'deactivated')
                 ElevatedButton(
                   onPressed: () => _activateClub(club.id),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                   child: const Text('Activate'),
                 )
@@ -172,7 +237,10 @@ class _ClubsSectionState extends State<ClubsSection> {
                   onPressed: () => _deactivateClub(club.id),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                   child: const Text('Deactivate'),
                 ),
@@ -180,7 +248,10 @@ class _ClubsSectionState extends State<ClubsSection> {
               ElevatedButton(
                 onPressed: () => _showClubMembersDialog(context, club.id),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                 ),
                 child: const Text('Members'),
               ),
@@ -240,108 +311,128 @@ class _ClubsSectionState extends State<ClubsSection> {
   void _showClubMembersDialog(BuildContext context, String clubId) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          'Club Members',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        content: FutureBuilder<QuerySnapshot>(
-          future: FirebaseFirestore.instance
-              .collection('clubs')
-              .doc(clubId)
-              .collection('clubMembers')
-              .get(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Text(
-                'Error loading members',
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.red),
-              );
-            }
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-            final members = snapshot.data!.docs;
-            if (members.isEmpty) {
-              return Text(
-                'No members found',
-                style: Theme.of(context).textTheme.bodyMedium,
-              );
-            }
-            return SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: members.map((member) {
-                  final data = member.data() as Map<String, dynamic>;
-                  final userId = member.id;
-                  return FutureBuilder<DocumentSnapshot>(
-                    future: FirebaseFirestore.instance.collection('users').doc(userId).get(),
-                    builder: (context, userSnapshot) {
-                      if (userSnapshot.connectionState == ConnectionState.waiting) {
-                        return ListTile(
-                          title: Text(
-                            'Loading...',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium!
-                                .copyWith(color: Colors.black54),
-                          ),
-                        );
-                      }
-                      if (userSnapshot.hasError ||
-                          !userSnapshot.hasData ||
-                          !userSnapshot.data!.exists) {
-                        return ListTile(
-                          title: Text(
-                            'User not found (ID: $userId)',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium!
-                                .copyWith(color: Colors.red),
-                          ),
-                        );
-                      }
-                      final userData = userSnapshot.data!.data() as Map<String, dynamic>;
-                      final username = userData['username'] ?? 'Unnamed User';
-                      final role = data['role'] ?? 'member';
-                      return ListTile(
-                        title: GestureDetector(
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => UserInformationPage(userId: userId),
-                            ),
-                          ),
-                          child: Text(
-                            username,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppTheme.primaryColor,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                        subtitle: Text(
-                          'Role: $role',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      );
-                    },
-                  );
-                }).toList(),
-              ),
-            );
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Close',
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                color: AppTheme.primaryColor,
-              ),
+      builder:
+          (context) => AlertDialog(
+            title: Text(
+              'Club Members',
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
+            content: FutureBuilder<QuerySnapshot>(
+              future:
+                  FirebaseFirestore.instance
+                      .collection('clubs')
+                      .doc(clubId)
+                      .collection('clubMembers')
+                      .get(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Text(
+                    'Error loading members',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium!.copyWith(color: Colors.red),
+                  );
+                }
+                if (!snapshot.hasData)
+                  return const Center(child: CircularProgressIndicator());
+                final members = snapshot.data!.docs;
+                if (members.isEmpty) {
+                  return Text(
+                    'No members found',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  );
+                }
+                return SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children:
+                        members.map((member) {
+                          final data = member.data() as Map<String, dynamic>;
+                          final userId = member.id;
+                          return FutureBuilder<DocumentSnapshot>(
+                            future:
+                                FirebaseFirestore.instance
+                                    .collection('users')
+                                    .doc(userId)
+                                    .get(),
+                            builder: (context, userSnapshot) {
+                              if (userSnapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return ListTile(
+                                  title: Text(
+                                    'Loading...',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium!
+                                        .copyWith(color: Colors.black54),
+                                  ),
+                                );
+                              }
+                              if (userSnapshot.hasError ||
+                                  !userSnapshot.hasData ||
+                                  !userSnapshot.data!.exists) {
+                                return ListTile(
+                                  title: Text(
+                                    'User not found (ID: $userId)',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium!
+                                        .copyWith(color: Colors.red),
+                                  ),
+                                );
+                              }
+                              final userData =
+                                  userSnapshot.data!.data()
+                                      as Map<String, dynamic>;
+                              final username =
+                                  userData['username'] ?? 'Unnamed User';
+                              final role = data['role'] ?? 'member';
+                              return ListTile(
+                                title: GestureDetector(
+                                  onTap:
+                                      () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => UserInformationPage(
+                                                userId: userId,
+                                              ),
+                                        ),
+                                      ),
+                                  child: Text(
+                                    username,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium?.copyWith(
+                                      color: AppTheme.primaryColor,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  'Role: $role',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              );
+                            },
+                          );
+                        }).toList(),
+                  ),
+                );
+              },
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Close',
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 }

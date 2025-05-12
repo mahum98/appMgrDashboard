@@ -387,7 +387,8 @@ class _CalendarSectionState extends State<CalendarSection> {
   final TextEditingController _locationController = TextEditingController();
   String _selectedEventType = 'officialEvents';
 
-  Future<void> _addEvent() async {
+  Future<void> _saveEvent() async {
+    // 1) Basic form + semester + day checks
     if (!_eventFormKey.currentState!.validate() ||
         _selectedSemester.isEmpty ||
         _selectedDay == null) {
@@ -396,196 +397,129 @@ class _CalendarSectionState extends State<CalendarSection> {
       );
       return;
     }
-    try {
-      final semesterId = _selectedSemester.trim().toLowerCase().replaceAll(
-        ' ',
-        '',
-      );
-      final date = _parseDate(_dateController.text);
-      if (date == null) {
-        widget.onShowSnackBar('Invalid date format.');
-        return;
-      }
-      final semesterStart = _getSemesterStartDate(_selectedSemester);
-      final semesterEnd = _getSemesterEndDate(_selectedSemester);
-      if (date.isBefore(semesterStart) || date.isAfter(semesterEnd)) {
-        widget.onShowSnackBar(
-          'Event date must be within the semester ($semesterStart to $semesterEnd).',
-        );
-        return;
-      }
-      final endDate =
-          _endDateController.text.isNotEmpty
-              ? _parseDate(_endDateController.text)
-              : null;
-      if (_endDateController.text.isNotEmpty && endDate == null) {
-        widget.onShowSnackBar('Invalid end date format. Use yyyy-MM-dd.');
-        return;
-      }
-      if (endDate != null) {
-        if (endDate.isBefore(date)) {
-          widget.onShowSnackBar('End date cannot be before start date.');
-          return;
-        }
-        if (endDate.isAfter(semesterEnd)) {
-          widget.onShowSnackBar('End date must be within the semester.');
-          return;
-        }
-      }
-      final startTime = _startTimeController.text;
-      final endTime = _endTimeController.text;
-      if (startTime.isNotEmpty && !isValidTimeFormat(startTime)) {
-        widget.onShowSnackBar(
-          'Invalid start time format. Use HH:mm (e.g., 09:00).',
-        );
-        return;
-      }
-      if (endTime.isNotEmpty && !isValidTimeFormat(endTime)) {
-        widget.onShowSnackBar(
-          'Invalid end time format. Use HH:mm (e.g., 17:00).',
-        );
-        return;
-      }
-      if (startTime.isNotEmpty && endTime.isNotEmpty) {
-        final startParts = startTime.split(':').map(int.parse).toList();
-        final endParts = endTime.split(':').map(int.parse).toList();
-        final startMinutes = startParts[0] * 60 + startParts[1];
-        final endMinutes = endParts[0] * 60 + endParts[1];
-        if (endMinutes <= startMinutes) {
-          widget.onShowSnackBar('End time must be after start time.');
-          return;
-        }
-      }
-      final event = {
-        'name': _eventNameController.text.trim(),
-        'date': date.toIso8601String(),
-        'endDate': endDate?.toIso8601String(),
-        'startTime': startTime.isEmpty ? null : startTime,
-        'endTime': endTime.isEmpty ? null : endTime,
-        'location':
-            _locationController.text.trim().isEmpty
-                ? null
-                : _locationController.text.trim(),
-        'type': _selectedEventType,
-      };
-      await _firestore.collection('semester_calendar').doc(semesterId).update({
-        _selectedEventType: FieldValue.arrayUnion([event]),
-        'updatedBy': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
-        'timestamp': FieldValue.serverTimestamp(),
-      });
-      widget.onShowSnackBar('Event added successfully!');
-      _clearEventForm();
-      _loadEvents(semesterId);
-    } catch (e) {
-      widget.onShowSnackBar('Error adding event: $e');
-    }
-  }
 
-  Future<void> _updateEvent() async {
-    if (!_eventFormKey.currentState!.validate() || _originalEvent == null) {
-      widget.onShowSnackBar('Please fill all required fields.');
+    // 2) Parse & validate date
+    final date = _parseDate(_dateController.text);
+    if (date == null) {
+      widget.onShowSnackBar('Invalid date format. Use yyyy-MM-dd.');
       return;
     }
-    try {
-      final semesterId = _selectedSemester.trim().toLowerCase().replaceAll(
-        ' ',
-        '',
+
+    // 3) Semester start/end bounds
+    final semStart = _getSemesterStartDate(_selectedSemester);
+    final semEnd = _getSemesterEndDate(_selectedSemester);
+    if (date.isBefore(semStart) || date.isAfter(semEnd)) {
+      widget.onShowSnackBar(
+        'Event date must be within the semester '
+        '(${DateFormat.yMd().format(semStart)} – ${DateFormat.yMd().format(semEnd)}).',
       );
-      final date = _parseDate(_dateController.text)!;
-      final semesterStart = _getSemesterStartDate(_selectedSemester);
-      final semesterEnd = _getSemesterEndDate(_selectedSemester);
-      if (date.isBefore(semesterStart) || date.isAfter(semesterEnd)) {
-        widget.onShowSnackBar(
-          'Event date must be within the semester ($semesterStart to $semesterEnd).',
-        );
-        return;
-      }
-      final endDate =
-          _endDateController.text.isNotEmpty
-              ? _parseDate(_endDateController.text)
-              : null;
-      if (_endDateController.text.isNotEmpty && endDate == null) {
+      return;
+    }
+
+    // 4) Parse & validate optional end date
+    DateTime? endDate;
+    if (_endDateController.text.isNotEmpty) {
+      endDate = _parseDate(_endDateController.text);
+      if (endDate == null) {
         widget.onShowSnackBar('Invalid end date format. Use yyyy-MM-dd.');
         return;
       }
-      if (endDate != null) {
-        if (endDate.isBefore(date)) {
-          widget.onShowSnackBar('End date cannot be before start date.');
-          return;
-        }
-        if (endDate.isAfter(semesterEnd)) {
-          widget.onShowSnackBar('End date must be within the semester.');
-          return;
-        }
-      }
-      final startTime = _startTimeController.text;
-      final endTime = _endTimeController.text;
-      if (startTime.isNotEmpty && !isValidTimeFormat(startTime)) {
+      if (endDate.isBefore(date) || endDate.isAfter(semEnd)) {
         widget.onShowSnackBar(
-          'Invalid start time format. Use HH:mm (e.g., 09:00).',
+          endDate.isBefore(date)
+              ? 'End date cannot be before start date.'
+              : 'End date must be within the semester.',
         );
         return;
       }
-      if (endTime.isNotEmpty && !isValidTimeFormat(endTime)) {
-        widget.onShowSnackBar(
-          'Invalid end time format. Use HH:mm (e.g., 17:00).',
-        );
+    }
+
+    // 5) Parse & validate times
+    String st = _startTimeController.text, et = _endTimeController.text;
+    if (st.isNotEmpty && !isValidTimeFormat(st)) {
+      widget.onShowSnackBar('Invalid start time. Use HH:mm.');
+      return;
+    }
+    if (et.isNotEmpty && !isValidTimeFormat(et)) {
+      widget.onShowSnackBar('Invalid end time. Use HH:mm.');
+      return;
+    }
+    if (st.isNotEmpty && et.isNotEmpty) {
+      final sParts = st.split(':').map(int.parse).toList();
+      final eParts = et.split(':').map(int.parse).toList();
+      final sMin = sParts[0] * 60 + sParts[1];
+      final eMin = eParts[0] * 60 + eParts[1];
+      if (eMin <= sMin) {
+        widget.onShowSnackBar('End time must be after start time.');
         return;
       }
-      if (startTime.isNotEmpty && endTime.isNotEmpty) {
-        final startParts = startTime.split(':').map(int.parse).toList();
-        final endParts = endTime.split(':').map(int.parse).toList();
-        final startMinutes = startParts[0] * 60 + startParts[1];
-        final endMinutes = endParts[0] * 60 + endParts[1];
-        if (endMinutes <= startMinutes) {
-          widget.onShowSnackBar('End time must be after start time.');
-          return;
-        }
+    }
+
+    // 6) Build combined timestamps
+    DateTime makeTs(DateTime base, String hhmm, {DateTime? fallbackDate}) {
+      if (hhmm.isEmpty) return fallbackDate ?? base;
+      final p = hhmm.split(':').map(int.parse).toList();
+      return DateTime(base.year, base.month, base.day, p[0], p[1]);
+    }
+
+    final startTs = makeTs(
+      date,
+      st,
+      fallbackDate: date.add(const Duration(hours: 9)),
+    );
+    final endBase = endDate ?? date;
+    final endTs = makeTs(
+      endBase,
+      et,
+      fallbackDate: endBase.add(const Duration(hours: 17)),
+    );
+
+    // 7) Prepare event payload
+    final eventData = {
+      'name': _eventNameController.text.trim(),
+      'date': startTs.toIso8601String(),
+      'endDate': endTs.toIso8601String(),
+      'location':
+          _locationController.text.trim().isEmpty
+              ? null
+              : _locationController.text.trim(),
+      'type': _selectedEventType,
+    };
+
+    // 8) Firestore write
+    final semId = _selectedSemester.trim().toLowerCase().replaceAll(' ', '');
+    final doc = _firestore.collection('semester_calendar').doc(semId);
+    try {
+      if (_isEditingEvent && _originalEvent != null) {
+        // remove original then add updated
+        await doc.update({
+          _originalEvent!['type']: FieldValue.arrayRemove([_originalEvent]),
+        });
+        await doc.update({
+          _selectedEventType: FieldValue.arrayUnion([
+            {...eventData, 'type': _selectedEventType},
+          ]),
+        });
+        widget.onShowSnackBar('Event updated successfully!');
+      } else {
+        // simply add
+        await doc.update({
+          _selectedEventType: FieldValue.arrayUnion([eventData]),
+          'updatedBy': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
+          'timestamp': FieldValue.serverTimestamp(),
+        });
+        widget.onShowSnackBar('Event added successfully!');
       }
-      // Fetch the original event from Firestore to ensure exact match
-      final docRef = _firestore.collection('semester_calendar').doc(semesterId);
-      final docSnap = await docRef.get();
-      if (!docSnap.exists) {
-        widget.onShowSnackBar('Semester document not found.');
-        return;
-      }
-      final data = docSnap.data() as Map<String, dynamic>? ?? {};
-      final arrayField = _originalEvent!['type'] as String;
-      final events = List<Map<String, dynamic>>.from(data[arrayField] ?? []);
-      final targetEvent = events.firstWhere(
-        (e) =>
-            e['date'] == _originalEvent!['date'] &&
-            e['name'] == _originalEvent!['name'] &&
-            (e['endDate'] ?? '') == (_originalEvent!['endDate'] ?? ''),
-        orElse: () => _originalEvent!,
-      );
-      final newEvent = {
-        'name': _eventNameController.text.trim(),
-        'date': date.toIso8601String(),
-        'endDate': endDate?.toIso8601String(),
-        'startTime': startTime.isEmpty ? null : startTime,
-        'endTime': endTime.isEmpty ? null : endTime,
-        'location':
-            _locationController.text.trim().isEmpty
-                ? null
-                : _locationController.text.trim(),
-        'type': _selectedEventType,
-      };
-      await docRef.update({
-        arrayField: FieldValue.arrayRemove([targetEvent]),
-        _selectedEventType: FieldValue.arrayUnion([newEvent]),
-        'updatedBy': FirebaseAuth.instance.currentUser?.email ?? 'unknown',
-        'timestamp': FieldValue.serverTimestamp(),
-      });
-      widget.onShowSnackBar('Event updated successfully!');
+
+      // 9) Cleanup
       setState(() {
         _isEditingEvent = false;
         _originalEvent = null;
       });
       _clearEventForm();
-      _loadEvents(semesterId);
+      _loadEvents(semId);
     } catch (e) {
-      widget.onShowSnackBar('Error updating event: $e');
+      widget.onShowSnackBar('Error saving event: $e');
     }
   }
 
@@ -1145,7 +1079,7 @@ class _CalendarSectionState extends State<CalendarSection> {
                         ),
                         const SizedBox(height: 24),
                         ElevatedButton(
-                          onPressed: _isEditingEvent ? _updateEvent : _addEvent,
+                          onPressed: _saveEvent,
                           child: Text(
                             _isEditingEvent ? 'Update Event' : 'Add Event',
                           ),
@@ -1178,7 +1112,7 @@ class _CalendarSectionState extends State<CalendarSection> {
                     return ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: entries.length,
+                      itemCount: 2,
                       itemBuilder: (context, index) {
                         final data =
                             entries[index].data() as Map<String, dynamic>;
