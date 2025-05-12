@@ -396,6 +396,18 @@ class _ClubsSectionState extends State<ClubsSection> {
                                           builder:
                                               (context) => UserInformationPage(
                                                 userId: userId,
+                                                onShowSnackBar: (message) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(message),
+                                                      duration: const Duration(
+                                                        seconds: 3,
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
                                               ),
                                         ),
                                       ),

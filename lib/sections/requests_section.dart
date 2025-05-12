@@ -209,6 +209,18 @@ class RequestsSection extends StatelessWidget {
                                         builder:
                                             (context) => UserInformationPage(
                                               userId: creatorId,
+                                              onShowSnackBar: (message) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(message),
+                                                    duration: const Duration(
+                                                      seconds: 3,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
                                             ),
                                       ),
                                     ),
@@ -378,6 +390,18 @@ class RequestsSection extends StatelessWidget {
                                     builder:
                                         (context) => UserInformationPage(
                                           userId: request.id,
+                                          onShowSnackBar: (message) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(message),
+                                                duration: const Duration(
+                                                  seconds: 3,
+                                                ),
+                                              ),
+                                            );
+                                          },
                                         ),
                                   ),
                                 ),

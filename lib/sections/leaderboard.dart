@@ -106,15 +106,15 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
         final doc =
             await FirebaseFirestore.instance.collection('clubs').doc(id).get();
         avatar =
-            doc.data()?['profilePicture'] ?? 'https://via.placeholder.com/150';
+            doc.data()?['profilePicture'] ?? 'assets/profile_avatar/av1.png';
       } else {
         final user = await StudentUser.fetchUser(id);
-        avatar = user.profilePicture ?? 'https://via.placeholder.com/150';
+        avatar = user.profilePicture ?? 'assets/profile_avatar/av1.png';
       }
       _avatarCache[id] = avatar;
       return avatar;
     } catch (_) {
-      return 'https://via.placeholder.com/150';
+      return 'assets/profile_avatar/av1.png';
     }
   }
 
@@ -173,7 +173,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                 final name =
                     snapshot.data?[0] ?? (isClub ? 'Club $id' : 'User $id');
                 final avatar =
-                    snapshot.data?[1] ?? 'https://via.placeholder.com/150';
+                    snapshot.data?[1] ?? 'assets/profile_avatar/av1.png';
                 return GestureDetector(
                   onTap:
                       isClub
@@ -182,7 +182,19 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                             context,
                             MaterialPageRoute(
                               builder:
-                                  (context) => UserInformationPage(userId: id),
+                                  (context) => UserInformationPage(
+                                    userId: id,
+                                    onShowSnackBar: (message) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(message),
+                                          duration: const Duration(seconds: 3),
+                                        ),
+                                      );
+                                    },
+                                  ),
                             ),
                           ),
                   child: Card(
@@ -215,21 +227,19 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
-                                    ),
+                                    style:
+                                        Theme.of(context).textTheme.bodyMedium,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
                             ),
                             subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4),
+                              padding: const EdgeInsets.only(top: 2),
                               child: Tooltip(
                                 message:
                                     isClub
@@ -239,7 +249,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                                   isClub
                                       ? 'Score: $score - Events & activity'
                                       : 'Score: $score - Participation',
-                                  style: const TextStyle(fontSize: 14),
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ),
                             ),
@@ -249,18 +259,15 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                                 const Icon(Icons.star, color: Colors.amber),
                                 Text(
                                   '$score',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 4),
                           LinearProgressIndicator(
                             value: progress,
-                            minHeight: 10,
+                            minHeight: 6,
                             backgroundColor: Colors.grey.shade200,
                             color: getRankColor(rank),
                             borderRadius: BorderRadius.circular(6),

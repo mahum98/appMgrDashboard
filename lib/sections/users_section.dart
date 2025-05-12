@@ -31,49 +31,60 @@ class _UsersSectionState extends State<UsersSection> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          'Send Message',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        content: TextField(
-          controller: messageController,
-          decoration: InputDecoration(
-            labelText: 'Message',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+      builder:
+          (context) => AlertDialog(
+            title: Text(
+              'Send Message',
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
-            hintText: 'Enter your message here',
-            labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.grey[600]),
-          ),
-          maxLines: 3,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: AppTheme.primaryColor),
+            content: TextField(
+              controller: messageController,
+              decoration: InputDecoration(
+                labelText: 'Message',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                hintText: 'Enter your message here',
+                labelStyle: Theme.of(
+                  context,
+                ).textTheme.bodyMedium!.copyWith(color: Colors.grey[600]),
+              ),
+              maxLines: 3,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Cancel',
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final message = messageController.text.trim();
+                  if (message.isNotEmpty) {
+                    await userCollection.sendMessage(
+                      userId,
+                      message,
+                      widget.onShowSnackBar,
+                    );
+                    Navigator.pop(context);
+                  } else {
+                    widget.onShowSnackBar('Message cannot be empty');
+                  }
+                },
+                child: Text(
+                  'Send',
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () async {
-              final message = messageController.text.trim();
-              if (message.isNotEmpty) {
-                await userCollection.sendMessage(userId, message, widget.onShowSnackBar);
-                Navigator.pop(context);
-              } else {
-                widget.onShowSnackBar('Message cannot be empty');
-              }
-            },
-            child: Text(
-              'Send',
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: AppTheme.primaryColor),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -88,23 +99,27 @@ class _UsersSectionState extends State<UsersSection> {
     }
   }
 
-  List<QueryDocumentSnapshot> _filterUsersLocally(List<QueryDocumentSnapshot> users) {
+  List<QueryDocumentSnapshot> _filterUsersLocally(
+    List<QueryDocumentSnapshot> users,
+  ) {
     var filteredUsers = users;
 
     switch (_selectedFilter) {
       case 'Active':
-        filteredUsers = filteredUsers.where((userDoc) {
-          final data = userDoc.data() as Map<String, dynamic>;
-          final isSuspended = data['isSuspended'] as bool? ?? false;
-          return !isSuspended;
-        }).toList();
+        filteredUsers =
+            filteredUsers.where((userDoc) {
+              final data = userDoc.data() as Map<String, dynamic>;
+              final isSuspended = data['isSuspended'] as bool? ?? false;
+              return !isSuspended;
+            }).toList();
         break;
       case 'Suspended':
-        filteredUsers = filteredUsers.where((userDoc) {
-          final data = userDoc.data() as Map<String, dynamic>;
-          final isSuspended = data['isSuspended'] as bool? ?? false;
-          return isSuspended;
-        }).toList();
+        filteredUsers =
+            filteredUsers.where((userDoc) {
+              final data = userDoc.data() as Map<String, dynamic>;
+              final isSuspended = data['isSuspended'] as bool? ?? false;
+              return isSuspended;
+            }).toList();
         break;
       case 'All Users':
       default:
@@ -113,12 +128,13 @@ class _UsersSectionState extends State<UsersSection> {
 
     if (_searchController.text.isNotEmpty) {
       final searchTerm = _searchController.text.toLowerCase();
-      filteredUsers = filteredUsers.where((userDoc) {
-        final data = userDoc.data() as Map<String, dynamic>;
-        final username = (data['username'] as String?)?.toLowerCase() ?? '';
-        final email = (data['email'] as String?)?.toLowerCase() ?? '';
-        return username.contains(searchTerm) || email.contains(searchTerm);
-      }).toList();
+      filteredUsers =
+          filteredUsers.where((userDoc) {
+            final data = userDoc.data() as Map<String, dynamic>;
+            final username = (data['username'] as String?)?.toLowerCase() ?? '';
+            final email = (data['email'] as String?)?.toLowerCase() ?? '';
+            return username.contains(searchTerm) || email.contains(searchTerm);
+          }).toList();
     }
 
     return filteredUsers;
@@ -127,18 +143,37 @@ class _UsersSectionState extends State<UsersSection> {
   Future<void> _viewUserDetails(BuildContext context, String userId) async {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => UserInformationPage(userId: userId)),
+      MaterialPageRoute(
+        builder:
+            (context) => UserInformationPage(
+              userId: userId,
+              onShowSnackBar: (message) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(message),
+                    duration: const Duration(seconds: 3),
+                  ),
+                );
+              },
+            ),
+      ),
     );
   }
 
-  Future<void> _suspendUser(BuildContext context, String userId, bool suspend) async {
+  Future<void> _suspendUser(
+    BuildContext context,
+    String userId,
+    bool suspend,
+  ) async {
     try {
       await userCollection.updateSuspensionStatus(userId, suspend);
       final action = suspend ? 'suspended' : 'reactivated';
       widget.onShowSnackBar('User $action successfully');
       setState(() {});
     } catch (e) {
-      widget.onShowSnackBar('Error ${suspend ? 'suspending' : 'reactivating'} user: $e');
+      widget.onShowSnackBar(
+        'Error ${suspend ? 'suspending' : 'reactivating'} user: $e',
+      );
     }
   }
 
@@ -150,13 +185,17 @@ class _UsersSectionState extends State<UsersSection> {
       searchController: _searchController,
       onSearch: () => setState(() {}),
       content: SizedBox(
-        height: MediaQuery.of(context).size.height - 200, // Added height constraint
+        height:
+            MediaQuery.of(context).size.height - 200, // Added height constraint
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Search and filter section
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 16.0,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -165,14 +204,19 @@ class _UsersSectionState extends State<UsersSection> {
                       controller: _searchController,
                       decoration: InputDecoration(
                         hintText: 'Search users...',
-                        prefixIcon: Icon(Icons.search, color: AppTheme.primaryColor),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: AppTheme.primaryColor,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide.none,
                         ),
                         filled: true,
                         fillColor: Colors.grey[200],
-                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                        ),
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -188,36 +232,50 @@ class _UsersSectionState extends State<UsersSection> {
                             label: const Text('All Users'),
                             selected: _selectedFilter == 'All Users',
                             onSelected: (selected) {
-                              if (selected) setState(() => _selectedFilter = 'All Users');
+                              if (selected)
+                                setState(() => _selectedFilter = 'All Users');
                             },
                             backgroundColor: Colors.grey[100],
-                            selectedColor: AppTheme.primaryColor.withOpacity(0.2),
+                            selectedColor: AppTheme.primaryColor.withOpacity(
+                              0.2,
+                            ),
                             checkmarkColor: AppTheme.primaryColor,
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           FilterChip(
                             label: const Text('Active'),
                             selected: _selectedFilter == 'Active',
                             onSelected: (selected) {
-                              if (selected) setState(() => _selectedFilter = 'Active');
+                              if (selected)
+                                setState(() => _selectedFilter = 'Active');
                             },
                             backgroundColor: Colors.grey[100],
                             selectedColor: Colors.green.withOpacity(0.2),
                             checkmarkColor: Colors.green,
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           FilterChip(
                             label: const Text('Suspended'),
                             selected: _selectedFilter == 'Suspended',
                             onSelected: (selected) {
-                              if (selected) setState(() => _selectedFilter = 'Suspended');
+                              if (selected)
+                                setState(() => _selectedFilter = 'Suspended');
                             },
                             backgroundColor: Colors.grey[100],
                             selectedColor: Colors.red.withOpacity(0.2),
                             checkmarkColor: Colors.red,
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
                           ),
                         ],
                       ),
@@ -239,7 +297,11 @@ class _UsersSectionState extends State<UsersSection> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.error_outline, color: Colors.red, size: 48),
+                              Icon(
+                                Icons.error_outline,
+                                color: Colors.red,
+                                size: 48,
+                              ),
                               const SizedBox(height: 16),
                               Text(
                                 'Error: ${snapshot.error}',
@@ -265,11 +327,18 @@ class _UsersSectionState extends State<UsersSection> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.person_off, color: Colors.grey, size: 48),
+                              Icon(
+                                Icons.person_off,
+                                color: Colors.grey,
+                                size: 48,
+                              ),
                               const SizedBox(height: 16),
                               const Text(
                                 'No users found',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               const SizedBox(height: 8),
                               Text(
@@ -292,19 +361,29 @@ class _UsersSectionState extends State<UsersSection> {
     );
   }
 
-  Widget _buildUserTable(BuildContext context, List<QueryDocumentSnapshot> users) {
+  Widget _buildUserTable(
+    BuildContext context,
+    List<QueryDocumentSnapshot> users,
+  ) {
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16.0,
+        vertical: 8.0,
+      ), // Reduced padding
       child: Card(
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(8.0), // Reduced inner padding
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+                padding: const EdgeInsets.only(
+                  left: 8.0,
+                  right: 8.0,
+                  bottom: 8.0,
+                ),
                 child: Row(
                   children: [
                     Text(
@@ -315,43 +394,54 @@ class _UsersSectionState extends State<UsersSection> {
                       ),
                     ),
                     const Spacer(),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        widget.onShowSnackBar('Export feature not implemented yet');
-                      },
-                      icon: const Icon(Icons.download),
-                      label: const Text('Export'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      ),
-                    ),
                   ],
                 ),
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 64),
-                      child: DataTable(
-                        columnSpacing: 24,
-                        dataRowHeight: 70,
-                        headingRowHeight: 56,
-                        horizontalMargin: 24,
-                        headingRowColor: MaterialStateProperty.all(AppTheme.primaryColor.withOpacity(0.05)),
-                        dividerThickness: 1,
-                        showCheckboxColumn: false,
-                        columns: const [
-                          DataColumn(label: Text('User ID'), tooltip: 'Unique identifier for the user'),
-                          DataColumn(label: Text('Username'), tooltip: 'Username of the user'),
-                          DataColumn(label: Text('Email'), tooltip: 'Email address of the user'),
-                          DataColumn(label: Text('Status'), tooltip: 'Current account status'),
-                          DataColumn(label: Text('Reports'), tooltip: 'Number of reports against this user'),
-                          DataColumn(label: Text('Actions'), tooltip: 'Actions you can take for this user'),
-                        ],
-                        rows: users.map((userDoc) => _buildUserRow(context, userDoc)).toList(),
+                  scrollDirection: Axis.vertical, // Only vertical scrolling
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth:
+                          MediaQuery.of(context).size.width -
+                          48, // Adjusted for new padding
+                    ),
+                    child: DataTable(
+                      columnSpacing: 16, // Reduced spacing for better fit
+                      dataRowHeight: 50, // Reduced row height to fit more rows
+                      headingRowHeight: 40, // Reduced header height
+                      horizontalMargin: 16, // Adjusted margin
+                      headingRowColor: MaterialStateProperty.all(
+                        AppTheme.primaryColor.withOpacity(0.05),
                       ),
+                      dividerThickness: 1,
+                      showCheckboxColumn: false,
+                      columns: const [
+                        DataColumn(
+                          label: Text('User ID'),
+                          tooltip: 'Unique identifier for the user',
+                        ),
+                        DataColumn(
+                          label: Text('Username'),
+                          tooltip: 'Username of the user',
+                        ),
+                        DataColumn(
+                          label: Text('Email'),
+                          tooltip: 'Email address of the user',
+                        ),
+                        DataColumn(
+                          label: Text('Status'),
+                          tooltip: 'Current account status',
+                        ),
+                        DataColumn(
+                          label: Text('Reports'),
+                          tooltip: 'Number of reports against this user',
+                        ),
+                      ],
+                      rows:
+                          users
+                              .map((userDoc) => _buildUserRow(context, userDoc))
+                              .toList(),
                     ),
                   ),
                 ),
@@ -436,10 +526,16 @@ class _UsersSectionState extends State<UsersSection> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: isSuspended ? Colors.red.withAlpha(30) : Colors.green.withAlpha(30),
+              color:
+                  isSuspended
+                      ? Colors.red.withAlpha(30)
+                      : Colors.green.withAlpha(30),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isSuspended ? Colors.red.withAlpha(100) : Colors.green.withAlpha(100),
+                color:
+                    isSuspended
+                        ? Colors.red.withAlpha(100)
+                        : Colors.green.withAlpha(100),
                 width: 1,
               ),
             ),
@@ -478,78 +574,93 @@ class _UsersSectionState extends State<UsersSection> {
               final reportCount = reports.length;
               return reportCount > 0
                   ? GestureDetector(
-                onTap: () {
-                  widget.onShowSnackBar('Report details view not implemented yet');
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.error.withAlpha(30),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.error.withAlpha(100),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.flag,
-                        color: Theme.of(context).colorScheme.error,
-                        size: 16,
+                    onTap: () {
+                      widget.onShowSnackBar(
+                        'Report details view not implemented yet',
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '$reportCount',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          fontWeight: FontWeight.w500,
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.error.withAlpha(30),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.error.withAlpha(100),
+                          width: 1,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              )
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.flag,
+                            color: Theme.of(context).colorScheme.error,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '$reportCount',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
                   : const Text('None');
             },
           ),
         ),
-        DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ElevatedButton.icon(
-                onPressed: () => _suspendUser(context, userId, !isSuspended),
-                icon: Icon(
-                  isSuspended ? Icons.check_circle : Icons.block,
-                  size: 16,
-                ),
-                label: Text(isSuspended ? 'Reactivate' : 'Suspend'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isSuspended ? Colors.green : Colors.red,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: () => _showMessageDialog(context, userId),
-                icon: const Icon(Icons.message, size: 16),
-                label: const Text('Message'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        // DataCell(
+        //   Row(
+        //     mainAxisSize: MainAxisSize.min,
+        //     children: [
+        //       ElevatedButton.icon(
+        //         onPressed: () => _suspendUser(context, userId, !isSuspended),
+        //         icon: Icon(
+        //           isSuspended ? Icons.check_circle : Icons.block,
+        //           size: 16,
+        //         ),
+        //         label: Text(isSuspended ? 'Reactivate' : 'Suspend'),
+        //         style: ElevatedButton.styleFrom(
+        //           backgroundColor: isSuspended ? Colors.green : Colors.red,
+        //           foregroundColor: Colors.white,
+        //           padding: const EdgeInsets.symmetric(
+        //             horizontal: 12,
+        //             vertical: 10,
+        //           ),
+        //           shape: RoundedRectangleBorder(
+        //             borderRadius: BorderRadius.circular(8),
+        //           ),
+        //         ),
+        //       ),
+        //       const SizedBox(width: 8),
+        //       OutlinedButton.icon(
+        //         onPressed: () => _showMessageDialog(context, userId),
+        //         icon: const Icon(Icons.message, size: 16),
+        //         label: const Text('Message'),
+        //         style: OutlinedButton.styleFrom(
+        //           padding: const EdgeInsets.symmetric(
+        //             horizontal: 12,
+        //             vertical: 10,
+        //           ),
+        //           shape: RoundedRectangleBorder(
+        //             borderRadius: BorderRadius.circular(8),
+        //           ),
+        //         ),
+        //       ),
+        //     ],
+        //   ),
+        // ),
       ],
     );
   }
