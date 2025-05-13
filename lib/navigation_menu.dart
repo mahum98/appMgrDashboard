@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:appmgr_dashboard/theme.dart';
 
 class NavigationMenu extends StatelessWidget {
   final int selectedIndex;
@@ -29,14 +28,23 @@ class NavigationMenu extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: Theme.of(context).dividerTheme.color!)),
+                border: Border(
+                  bottom: BorderSide(
+                    color: Theme.of(context).dividerTheme.color!,
+                  ),
+                ),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.primary.withAlpha(51), // Use withAlpha
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.primary.withAlpha(51), // Use withAlpha
                     radius: 24,
-                    child: Icon(Icons.person, color: Theme.of(context).colorScheme.primary),
+                    child: Icon(
+                      Icons.person,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -46,11 +54,15 @@ class NavigationMenu extends StatelessWidget {
                       children: [
                         Text(
                           managerName ?? 'Admin',
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(fontWeight: FontWeight.w600),
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
-                        Text('Administrator', style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          'Administrator',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -62,18 +74,78 @@ class NavigationMenu extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                _buildNavItem(Icons.dashboard_outlined, 'Dashboard', 0, context, showLabels),
-                _buildNavItem(Icons.people_outline, 'Users', 1, context, showLabels),
-                _buildNavItem(Icons.stars_outlined, 'Leaderboard', 2, context, showLabels),
-                _buildNavItem(Icons.multiline_chart, 'Engagement', 3, context, showLabels),
-                _buildNavItem(Icons.calendar_today_outlined, 'Calendar', 4, context, showLabels),
-                _buildNavItem(Icons.inbox_outlined, 'Requests', 5, context, showLabels),
-                _buildNavItem(Icons.event_outlined, 'Events', 6, context, showLabels),
-                _buildNavItem(Icons.content_paste_sharp, 'Reports', 7, context, showLabels),
-                _buildNavItem(Icons.groups_outlined, 'Clubs',8, context, showLabels),
+                _buildNavItem(
+                  Icons.dashboard_outlined,
+                  'Dashboard',
+                  0,
+                  context,
+                  showLabels,
+                ),
+                _buildNavItem(
+                  Icons.people_outline,
+                  'Users',
+                  1,
+                  context,
+                  showLabels,
+                ),
+                _buildNavItem(
+                  Icons.stars_outlined,
+                  'Leaderboard',
+                  2,
+                  context,
+                  showLabels,
+                ),
+                _buildNavItem(
+                  Icons.multiline_chart,
+                  'Engagement',
+                  3,
+                  context,
+                  showLabels,
+                ),
+                _buildNavItem(
+                  Icons.calendar_today_outlined,
+                  'Calendar',
+                  4,
+                  context,
+                  showLabels,
+                ),
+                // _buildNavItem(Icons.inbox_outlined, 'Requests', 5, context, showLabels),
+                _buildNavItem(
+                  Icons.event_outlined,
+                  'Events',
+                  5,
+                  context,
+                  showLabels,
+                ),
+                _buildNavItem(
+                  Icons.content_paste_sharp,
+                  'Reports',
+                  6,
+                  context,
+                  showLabels,
+                ),
+                _buildNavItem(
+                  Icons.groups_outlined,
+                  'Clubs',
+                  7,
+                  context,
+                  showLabels,
+                ),
                 const Divider(height: 32),
-                _buildNavItem(Icons.settings_outlined, 'Settings', 9, context, showLabels), // Replaced "About" with "Settings"
-                _buildNavItem(Icons.help_outline, 'Help', 10, context, showLabels),
+                _buildNavItem(
+                  Icons.settings_outlined,
+                  'Settings',
+                  8,
+                  context,
+                  showLabels,
+                ), // Replaced "About" with "Settings"
+                _buildNavItem(
+                  Icons.help_outline,
+                  'Help',
+                  9,
+                  context,
+                  showLabels,
+                ),
               ],
             ),
           ),
@@ -82,7 +154,13 @@ class NavigationMenu extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem(IconData icon, String title, int index, BuildContext context, bool showLabels) {
+  Widget _buildNavItem(
+    IconData icon,
+    String title,
+    int index,
+    BuildContext context,
+    bool showLabels,
+  ) {
     final isSelected = selectedIndex == index;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -92,16 +170,22 @@ class NavigationMenu extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           decoration: BoxDecoration(
-            color: isSelected ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
+            color:
+                isSelected
+                    ? Theme.of(context).colorScheme.primaryContainer
+                    : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             children: [
               Icon(
                 icon,
-                color: isSelected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.onSurface.withAlpha(179), // Use withAlpha
+                color:
+                    isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withAlpha(179), // Use withAlpha
                 size: 22,
               ),
               if (showLabels) ...[
@@ -110,10 +194,13 @@ class NavigationMenu extends StatelessWidget {
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.onSurface.withAlpha(204), // Use withAlpha
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                      color:
+                          isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurface
+                                  .withAlpha(204), // Use withAlpha
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
                 ),

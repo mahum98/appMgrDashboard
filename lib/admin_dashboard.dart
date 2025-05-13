@@ -17,7 +17,6 @@ import 'sections/clubs_section.dart';
 import 'sections/events_section.dart';
 import 'sections/home_section.dart';
 import 'sections/reports_section.dart';
-import 'sections/requests_section.dart';
 import 'sections/users_section.dart';
 
 class AdminDashboard extends StatefulWidget {
@@ -429,20 +428,20 @@ class _AdminDashboardState extends State<AdminDashboard>
         return EngagementPage();
       case 4:
         return CalendarSection(onShowSnackBar: _showSnackBar);
+      // case 5:
+      //   return RequestsSection(
+      //     tabController: _tabController,
+      //     onShowSnackBar: _showSnackBar,
+      //   );
       case 5:
-        return RequestsSection(
-          tabController: _tabController,
-          onShowSnackBar: _showSnackBar,
-        );
-      case 6:
         return EventsSection(tabController: _eventsTabController);
-      case 7:
+      case 6:
         return ReportsSection(onShowSnackBar: _showSnackBar);
-      case 8:
+      case 7:
         return ClubsSection(onShowSnackBar: _showSnackBar);
-      case 9:
+      case 8:
         return SettingsPage(onShowSnackBar: _showSnackBar);
-      case 10:
+      case 9:
         return const HelpSection();
       default:
         return const Center(
