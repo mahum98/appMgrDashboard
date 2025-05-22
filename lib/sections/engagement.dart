@@ -52,19 +52,40 @@ class _EngagementPageState extends State<EngagementPage> {
   }
 
   Widget _buildLoading() {
-    return const Center(child: CircularProgressIndicator());
-  }
-
-  Widget _buildError() {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(errorMessage!, style: const TextStyle(color: Colors.red)),
-          const SizedBox(height: 20),
-          ElevatedButton(onPressed: _loadReports, child: const Text('Retry')),
+          CircularProgressIndicator(),
+          SizedBox(height: 16),
+          Text('Loading engagements...'),
         ],
       ),
+    );
+  }
+
+  Widget _buildError() {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        const SizedBox(height: 80),
+        Icon(Icons.error_outline, size: 64, color: Colors.red.shade300),
+        const SizedBox(height: 16),
+        Center(
+          child: Text(
+            'Failed to load engagements.',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        const SizedBox(height: 20),
+        Center(
+          child: ElevatedButton.icon(
+            onPressed: _loadReports,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ),
+      ],
     );
   }
 
@@ -260,7 +281,16 @@ class _EngagementPageState extends State<EngagementPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Analytics Reports')),
+      appBar: AppBar(
+        title: const Text('Analytics Reports'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadReports,
+            tooltip: 'Refresh Engagements',
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: _loadReports,
         child:

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:appmgr_dashboard/sections/engagement.dart';
+import 'package:appmgr_dashboard/sections/analytics.dart';
 import 'package:appmgr_dashboard/sections/leaderboard.dart';
 import 'package:appmgr_dashboard/sections/settings_section.dart';
 import 'package:appmgr_dashboard/theme.dart';
@@ -425,7 +425,7 @@ class _AdminDashboardState extends State<AdminDashboard>
       case 2:
         return LeaderboardPage();
       case 3:
-        return EngagementPage();
+        return AnalyticsDashboard();
       case 4:
         return CalendarSection(onShowSnackBar: _showSnackBar);
       // case 5:

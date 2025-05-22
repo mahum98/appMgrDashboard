@@ -1,4 +1,5 @@
 import 'package:appmgr_dashboard/reports_collection.dart';
+import 'package:appmgr_dashboard/sections/reports_section.dart';
 import 'package:appmgr_dashboard/sections/template.dart';
 import 'package:appmgr_dashboard/theme.dart';
 import 'package:appmgr_dashboard/user.dart';
@@ -575,8 +576,13 @@ class _UsersSectionState extends State<UsersSection> {
               return reportCount > 0
                   ? GestureDetector(
                     onTap: () {
-                      widget.onShowSnackBar(
-                        'Report details view not implemented yet',
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) =>
+                                  ReportsSection(onShowSnackBar: _showSnackBar),
+                        ),
                       );
                     },
                     child: Container(
@@ -663,5 +669,19 @@ class _UsersSectionState extends State<UsersSection> {
         // ),
       ],
     );
+  }
+
+  void _showSnackBar(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message, style: Theme.of(context).textTheme.bodyMedium),
+          backgroundColor: AppTheme.primaryColor.withOpacity(0.9),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.all(16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
+    }
   }
 }

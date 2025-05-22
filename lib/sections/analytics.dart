@@ -1,5 +1,4 @@
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -11,7 +10,6 @@ class AnalyticsDashboard extends StatefulWidget {
 }
 
 class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
-  final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
   List<Map<String, dynamic>> _analyticsData = [];
   bool _isLoading = true;
   String? _errorMessage;
