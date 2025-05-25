@@ -19,38 +19,26 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
   bool _loading = true;
   bool _hasError = false;
   bool _sortByScore = true;
+  late Future<Map<String, dynamic>> _leaderboardFuture;
 
   @override
   void initState() {
     super.initState();
-    fetchLeaderboard();
+    _leaderboardFuture = fetchLeaderboard(); // Cache the future
   }
 
-  Future<void> fetchLeaderboard() async {
-    setState(() {
-      _loading = true;
-      _hasError = false;
-    });
+  Future<Map<String, dynamic>> fetchLeaderboard() async {
     try {
       final data = await LeaderboardService.getLeaderboardData().timeout(
         const Duration(seconds: 60),
       );
-      if (!mounted) return;
-
       final payload = data['data'] as Map<String, dynamic>;
-      setState(() {
-        topClubs = payload['topClubs'] ?? [];
-        topStudents = payload['topStudents'] ?? [];
-        _sortData();
-        _loading = false; // Ensure loading is set to false on success
-      });
+      topClubs = payload['topClubs'] ?? [];
+      topStudents = payload['topStudents'] ?? [];
+      _sortData();
+      return payload;
     } catch (e) {
-      if (!mounted) return;
-      debugPrint('Error loading leaderboard: $e');
-      setState(() {
-        _hasError = true;
-        _loading = false; // Ensure loading is reset even on error
-      });
+      throw Exception('Failed to fetch leaderboard: $e');
     }
   }
 
@@ -311,56 +299,66 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: fetchLeaderboard,
-        child:
-            _loading
-                ? const Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircularProgressIndicator(),
-                      SizedBox(height: 16),
-                      Text('Loading the leaderboard...'),
-                    ],
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _leaderboardFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text('Loading the leaderboard...'),
+                ],
+              ),
+            );
+          } else if (snapshot.hasError) {
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                const SizedBox(height: 80),
+                Icon(Icons.error_outline, size: 64, color: Colors.red),
+                const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    'Failed to load leaderboard',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                )
-                : _hasError
-                ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    const SizedBox(height: 80),
-                    Icon(
-                      Icons.error_outline,
-                      size: 64,
-                      color: Colors.red.shade300,
-                    ),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: Text(
-                        'Failed to load leaderboard.',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Center(
-                      child: ElevatedButton.icon(
-                        onPressed: fetchLeaderboard,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Retry'),
-                      ),
-                    ),
-                  ],
-                )
-                : ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    const SizedBox(height: 16),
-                    _buildSection('🏆 Top Clubs', topClubs, true),
-                    _buildSection('🥇 Top Students', topStudents, false),
-                    const SizedBox(height: 16),
-                  ],
                 ),
+                const SizedBox(height: 20),
+                Center(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _leaderboardFuture = fetchLeaderboard();
+                      });
+                    },
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Retry'),
+                  ),
+                ),
+              ],
+            );
+          }
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              setState(() {
+                _leaderboardFuture = fetchLeaderboard();
+              });
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                const SizedBox(height: 16),
+                _buildSection('🏆 Top Clubs', topClubs, true),
+                _buildSection('🥇 Top Students', topStudents, false),
+                const SizedBox(height: 16),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

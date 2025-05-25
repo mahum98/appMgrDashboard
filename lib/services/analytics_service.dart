@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ReportService {
-  static const String baseUrl = // 'http://localhost:5000';
-      'https://event-prediction-unihub-fb067f672467.herokuapp.com';
+  static const String baseUrl = 'http://192.168.100.240:5000';
+  // 'https://event-prediction-unihub-fb067f672467.herokuapp.com';
 
   static Map<String, dynamic> _handleResponse(http.Response response) {
     if (response.statusCode != 200) {
@@ -134,6 +134,29 @@ class ReportService {
       return decoded;
     } catch (e) {
       throw Exception('Failed to get engagement scores: $e');
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> getHighEngagementEvents() async {
+    try {
+      final url = Uri.parse('$baseUrl/analytics/high-engagement-events');
+      final res = await http.get(url).timeout(const Duration(seconds: 10));
+
+      if (res.statusCode == 500) {
+        final err = json.decode(res.body) as Map<String, dynamic>;
+        throw Exception('Backend error: ${err['error']}');
+      }
+      if (res.statusCode != 200) {
+        throw Exception('Request failed with status: ${res.statusCode}');
+      }
+
+      final decoded = json.decode(res.body);
+      if (decoded is Map<String, dynamic> && decoded['events'] is List) {
+        return List<Map<String, dynamic>>.from(decoded['events']);
+      }
+      return [];
+    } catch (e) {
+      throw Exception('Failed to get high engagement events: $e');
     }
   }
 }

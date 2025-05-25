@@ -218,10 +218,11 @@ class _HomeSectionState extends State<HomeSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildStatsCards(),
-        const SizedBox(height: 24),
-        _buildAttendanceTrendChart(),
+
         const SizedBox(height: 24),
         _buildTopClubsChart(),
+        const SizedBox(height: 24),
+        _buildAttendanceTrendChart(),
       ],
     );
   }
@@ -309,12 +310,7 @@ class _HomeSectionState extends State<HomeSection> {
                     ),
                   ),
                 ),
-      Icon(
-        icon,
-        size: 24,
-        color: Colors.white.withOpacity(0.9),
-      ),
-
+                Icon(icon, size: 24, color: Colors.white.withOpacity(0.9)),
               ],
             ),
             Text(

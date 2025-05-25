@@ -105,7 +105,10 @@ class _ClubsSectionState extends State<ClubsSection> {
     List<QueryDocumentSnapshot> clubs,
   ) {
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 8,
+      ), // Reduced margin
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -119,71 +122,72 @@ class _ClubsSectionState extends State<ClubsSection> {
         ],
       ),
       child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+        scrollDirection: Axis.vertical, // Only vertical scrolling
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minWidth: MediaQuery.of(context).size.width - 32,
+            minWidth:
+                MediaQuery.of(context).size.width -
+                48, // Adjusted for new margin
           ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.vertical,
-            child: DataTable(
-              columnSpacing: 24,
-              dataRowHeight: 60,
-              headingRowColor: WidgetStateProperty.all(
-                AppTheme.primaryColor.withValues(alpha: 0.05),
-              ),
-              decoration: BoxDecoration(
-                border: Border(right: BorderSide(color: Colors.grey[300]!)),
-              ),
-              columns: [
-                DataColumn(
-                  label: Text(
-                    'Name',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                ),
-                DataColumn(
-                  label: Text(
-                    'Members',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                ),
-                DataColumn(
-                  label: Text(
-                    'Description',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                ),
-                DataColumn(
-                  label: Text(
-                    'Status',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                ),
-                DataColumn(
-                  label: Text(
-                    'Actions',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                ),
-              ],
-              rows: clubs.map((club) => _buildClubRow(context, club)).toList(),
+          child: DataTable(
+            columnSpacing: 16, // Reduced spacing for better fit
+            dataRowHeight: 50, // Reduced row height to fit more rows
+            headingRowHeight: 40, // Reduced header height
+            horizontalMargin: 16, // Adjusted margin
+            headingRowColor: WidgetStateProperty.all(
+              AppTheme.primaryColor.withValues(alpha: 0.05),
             ),
+            decoration: BoxDecoration(
+              border: Border(right: BorderSide(color: Colors.grey[300]!)),
+            ),
+            columns: [
+              DataColumn(
+                label: Text(
+                  'Name',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Members',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Description',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Status',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+              DataColumn(
+                label: Text(
+                  'Actions',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+            ],
+            rows: clubs.map((club) => _buildClubRow(context, club)).toList(),
           ),
         ),
       ),
