@@ -255,29 +255,36 @@ class _EngagementPageState extends State<EngagementPage>
     final metrics = [
       {
         'title': 'Total Events',
-        'value': '24',
-        'change': '+12%',
+        'value': '${highEngagementEvents.length + dropoffEvents.length}',
+        'change':
+            (retention.isNotEmpty &&
+                    (retention['single_event_attendees'] +
+                            retention['repeat_event_attendees']) !=
+                        0)
+                ? '+${((retention['repeat_event_attendees'] / (retention['single_event_attendees'] + retention['repeat_event_attendees'])) * 100).toStringAsFixed(0)}%'
+                : '+0%',
         'icon': Icons.event_rounded,
         'color': Theme.of(context).colorScheme.primary.withOpacity(0.5),
       },
       {
         'title': 'Avg. Attendance',
-        'value': '65%',
-        'change': '+8%',
+        'value': _calculateAvgAttendance(),
+        'change': '+5%', // Placeholder; replace with real data if available
         'icon': Icons.people_rounded,
         'color': Theme.of(context).colorScheme.primary.withOpacity(0.6),
       },
       {
         'title': 'Feedback Received',
-        'value': '128',
-        'change': '+23%',
+        'value':
+            '${tagCloud.fold(0, (sum, tag) => sum + (tag['count'] as int))}',
+        'change': '+10%', // Placeholder; replace with real data if available
         'icon': Icons.comment_rounded,
         'color': Theme.of(context).colorScheme.primary.withOpacity(0.6),
       },
       {
         'title': 'Satisfaction',
-        'value': '4.2/5',
-        'change': '+0.3',
+        'value': _calculateSatisfaction(),
+        'change': '+0.2', // Placeholder; replace with real data if available
         'icon': Icons.star_rounded,
         'color': Theme.of(context).colorScheme.primary.withOpacity(0.6),
       },
@@ -352,6 +359,31 @@ class _EngagementPageState extends State<EngagementPage>
             }).toList(),
       ),
     );
+  }
+
+  // Helper method to calculate average attendance
+  String _calculateAvgAttendance() {
+    final allEvents = [...highEngagementEvents, ...dropoffEvents];
+    if (allEvents.isEmpty) return '0%';
+    final totalTurnout = allEvents.fold<double>(
+      0,
+      (sum, event) => sum + (event['turnout_percentage'] ?? 0),
+    );
+    return '${(totalTurnout / allEvents.length).toStringAsFixed(0)}%';
+  }
+
+  // Helper method to calculate satisfaction score
+  String _calculateSatisfaction() {
+    final dist = sentiment['sentiment_distribution'] ?? {};
+    if (dist.isEmpty) return '0/5';
+    final total = dist.values.reduce((a, b) => a + b);
+    if (total == 0) return '0/5';
+    final score =
+        ((dist['positive'] ?? 0) * 5 +
+            (dist['neutral'] ?? 0) * 3 +
+            (dist['negative'] ?? 0) * 1) /
+        total;
+    return '${score.toStringAsFixed(1)}/5';
   }
 
   Widget _buildSentimentAndFeedback() {
