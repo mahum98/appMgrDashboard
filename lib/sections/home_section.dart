@@ -287,10 +287,10 @@ class _HomeSectionState extends State<HomeSection>
         appBar: AppBar(
           title: Text(
             'Dashboard',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            /*style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
-            ),
+            ),*/
           ),
           elevation: 0,
           actions: [

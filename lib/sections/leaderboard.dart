@@ -695,10 +695,10 @@ class _LeaderboardPageState extends State<LeaderboardPage>
       appBar: AppBar(
         title: Text(
           'Leaderboard',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          /* style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
-          ),
+          ),*/
         ),
         elevation: 0,
         actions: [
