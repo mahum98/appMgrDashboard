@@ -16,7 +16,9 @@ class HomeSection extends StatefulWidget {
 }
 
 class _HomeSectionState extends State<HomeSection>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   bool isLoading = true;
   bool isRefreshing = false;
 
@@ -34,7 +36,7 @@ class _HomeSectionState extends State<HomeSection>
   late AnimationController _chartController;
   late Animation<double> _chartAnimation;
   String? errorMessage;
-  String timePeriod = 'month'; // Toggle between 'month' and 'week'
+  String timePeriod = 'week'; // Toggle between 'month' and 'week'
 
   @override
   void initState() {
@@ -270,6 +272,7 @@ class _HomeSectionState extends State<HomeSection>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Theme(
       data: Theme.of(context),
       child: Scaffold(

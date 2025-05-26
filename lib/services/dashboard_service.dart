@@ -4,9 +4,9 @@ import 'package:appmgr_dashboard/services/club_service.dart';
 import 'package:http/http.dart' as http;
 
 class DashboardService {
-  static const String baseUrl = 'http://192.168.18.129:5000';
-  //  'https://event-prediction-unihub-fb067f672467.herokuapp.com';
-
+  static const String baseUrl = //'http://192.168.18.129:5000';
+      // 'https://event-prediction-unihub-fb067f672467.herokuapp.com';
+      'https://uni-hub-backend-e111cbe71dfd.herokuapp.com/';
   Future<Map<String, dynamic>> getDashboardStats() async {
     try {
       final response = await http

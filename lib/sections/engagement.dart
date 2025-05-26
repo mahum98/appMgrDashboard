@@ -12,7 +12,9 @@ class EngagementPage extends StatefulWidget {
 }
 
 class _EngagementPageState extends State<EngagementPage>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   Map<String, dynamic> sentiment = {};
   List<Map<String, dynamic>> tagCloud = [];
   List<Map<String, dynamic>> dropoffEvents = [];
@@ -935,6 +937,7 @@ class _EngagementPageState extends State<EngagementPage>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Theme(
       data: Theme.of(context),
       child: Scaffold(

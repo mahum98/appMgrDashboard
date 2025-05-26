@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ReportService {
-  static const String baseUrl = 'http://192.168.18.129:5000';
-  // 'https://event-prediction-unihub-fb067f672467.herokuapp.com';
-
+  static const String baseUrl = //'http://192.168.18.129:5000';
+      // 'https://event-prediction-unihub-fb067f672467.herokuapp.com';
+      'https://uni-hub-backend-e111cbe71dfd.herokuapp.com/';
   static Map<String, dynamic> _handleResponse(http.Response response) {
     if (response.statusCode != 200) {
       throw Exception('Request failed with status: ${response.statusCode}');

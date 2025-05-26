@@ -46,7 +46,7 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
     try {
       final response = await http.get(
         Uri.parse(
-          'http://192.168.18.129:5000/analytics/campus-activity-heatmap',
+          'https://uni-hub-backend-e111cbe71dfd.herokuapp.com/analytics/campus-activity-heatmap',
         ),
       );
       if (response.statusCode == 200) {
