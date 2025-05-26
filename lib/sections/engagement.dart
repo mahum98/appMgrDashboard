@@ -148,8 +148,10 @@ class _EngagementPageState extends State<EngagementPage>
 
   Widget _buildLoading() {
     return Shimmer.fromColors(
-      baseColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
-      highlightColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+      baseColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+      highlightColor: Theme.of(
+        context,
+      ).colorScheme.onSurface.withValues(alpha: 0.2),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -206,7 +208,9 @@ class _EngagementPageState extends State<EngagementPage>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.error.withOpacity(0.1),
+                color: Theme.of(
+                  context,
+                ).colorScheme.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -227,7 +231,9 @@ class _EngagementPageState extends State<EngagementPage>
             Text(
               errorMessage ?? 'Failed to load engagement data.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -268,14 +274,14 @@ class _EngagementPageState extends State<EngagementPage>
                 ? '+${((retention['repeat_event_attendees'] / (retention['single_event_attendees'] + retention['repeat_event_attendees'])) * 100).toStringAsFixed(0)}%'
                 : '+0%',
         'icon': Icons.event_rounded,
-        'color': Theme.of(context).colorScheme.primary.withOpacity(0.5),
+        'color': Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
       },
       {
         'title': 'Avg. Attendance',
         'value': _calculateAvgAttendance(),
         'change': '+5%', // Placeholder; replace with real data if available
         'icon': Icons.people_rounded,
-        'color': Theme.of(context).colorScheme.primary.withOpacity(0.6),
+        'color': Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
       },
       {
         'title': 'Feedback Received',
@@ -283,14 +289,14 @@ class _EngagementPageState extends State<EngagementPage>
             '${tagCloud.fold(0, (sum, tag) => sum + (tag['count'] as int))}',
         'change': '+10%', // Placeholder; replace with real data if available
         'icon': Icons.comment_rounded,
-        'color': Theme.of(context).colorScheme.primary.withOpacity(0.6),
+        'color': Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
       },
       {
         'title': 'Satisfaction',
         'value': _calculateSatisfaction(),
         'change': '+0.2', // Placeholder; replace with real data if available
         'icon': Icons.star_rounded,
-        'color': Theme.of(context).colorScheme.primary.withOpacity(0.6),
+        'color': Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
       },
     ];
 
@@ -346,7 +352,7 @@ class _EngagementPageState extends State<EngagementPage>
                       decoration: BoxDecoration(
                         color: Theme.of(
                           context,
-                        ).colorScheme.onPrimary.withOpacity(0.2),
+                        ).colorScheme.onPrimary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -443,7 +449,7 @@ class _EngagementPageState extends State<EngagementPage>
                           fontWeight: FontWeight.w600,
                           color: Theme.of(
                             context,
-                          ).colorScheme.onSurface.withOpacity(0.8),
+                          ).colorScheme.onSurface.withValues(alpha: 0.8),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -546,7 +552,7 @@ class _EngagementPageState extends State<EngagementPage>
                           fontWeight: FontWeight.w600,
                           color: Theme.of(
                             context,
-                          ).colorScheme.onSurface.withOpacity(0.8),
+                          ).colorScheme.onSurface.withValues(alpha: 0.8),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -683,14 +689,14 @@ class _EngagementPageState extends State<EngagementPage>
                 headingRowHeight: 36,
                 horizontalMargin: 8,
                 headingRowColor: MaterialStateProperty.all(
-                  Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 ),
                 decoration: BoxDecoration(
                   border: Border(
                     right: BorderSide(
                       color: Theme.of(
                         context,
-                      ).colorScheme.onSurface.withOpacity(0.1),
+                      ).colorScheme.onSurface.withValues(alpha: 0.1),
                     ),
                   ),
                 ),
@@ -736,7 +742,7 @@ class _EngagementPageState extends State<EngagementPage>
                               style: TextStyle(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.8),
+                                ).colorScheme.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -748,7 +754,7 @@ class _EngagementPageState extends State<EngagementPage>
                               style: TextStyle(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.8),
+                                ).colorScheme.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
                               ),
                             ),
@@ -835,14 +841,14 @@ class _EngagementPageState extends State<EngagementPage>
                 headingRowHeight: 36,
                 horizontalMargin: 8,
                 headingRowColor: MaterialStateProperty.all(
-                  Theme.of(context).colorScheme.error.withOpacity(0.1),
+                  Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
                 ),
                 decoration: BoxDecoration(
                   border: Border(
                     right: BorderSide(
                       color: Theme.of(
                         context,
-                      ).colorScheme.onSurface.withOpacity(0.1),
+                      ).colorScheme.onSurface.withValues(alpha: 0.1),
                     ),
                   ),
                 ),
@@ -888,7 +894,7 @@ class _EngagementPageState extends State<EngagementPage>
                               style: TextStyle(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.8),
+                                ).colorScheme.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -900,7 +906,7 @@ class _EngagementPageState extends State<EngagementPage>
                               style: TextStyle(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.8),
+                                ).colorScheme.onSurface.withValues(alpha: 0.8),
                                 fontSize: 12,
                               ),
                             ),
@@ -953,7 +959,9 @@ class _EngagementPageState extends State<EngagementPage>
             IconButton(
               icon: Icon(
                 Icons.refresh,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.7),
                 size: 20,
               ),
               onPressed: _loadReports,
@@ -962,7 +970,7 @@ class _EngagementPageState extends State<EngagementPage>
             // IconButton(
             //   icon: Icon(
             //     Icons.download,
-            //     color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            //     color: Theme.of(context).colorScheme.onSurface.withValues(alpha:0.7),
             //     size: 20,
             //   ),
             //   onPressed: () {

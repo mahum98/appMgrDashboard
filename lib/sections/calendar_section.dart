@@ -791,11 +791,13 @@ class _CalendarSectionState extends State<CalendarSection> {
                                 .toSet();
                         Color? shadeColor;
                         if (eventTypes.contains('holidays')) {
-                          shadeColor = Colors.green.withOpacity(0.3);
+                          shadeColor = Colors.green.withValues(alpha: 0.3);
                         } else if (eventTypes.contains('examPeriods')) {
-                          shadeColor = Colors.orange.withOpacity(0.3);
+                          shadeColor = Colors.orange.withValues(alpha: 0.3);
                         } else {
-                          shadeColor = Colors.lightBlueAccent.withOpacity(0.3);
+                          shadeColor = Colors.lightBlueAccent.withValues(
+                            alpha: 0.3,
+                          );
                         }
                         return Container(
                           margin: const EdgeInsets.all(4.0),

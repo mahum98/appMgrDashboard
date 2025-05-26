@@ -165,8 +165,10 @@ class _HomeSectionState extends State<HomeSection>
 
   Widget _buildLoading() {
     return Shimmer.fromColors(
-      baseColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
-      highlightColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+      baseColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+      highlightColor: Theme.of(
+        context,
+      ).colorScheme.onSurface.withValues(alpha: 0.2),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -223,7 +225,9 @@ class _HomeSectionState extends State<HomeSection>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.error.withOpacity(0.1),
+                color: Theme.of(
+                  context,
+                ).colorScheme.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -244,7 +248,9 @@ class _HomeSectionState extends State<HomeSection>
             Text(
               errorMessage ?? 'Failed to load dashboard data.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -291,7 +297,9 @@ class _HomeSectionState extends State<HomeSection>
             IconButton(
               icon: Icon(
                 Icons.refresh,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.7),
                 size: 20,
               ),
               onPressed: isRefreshing ? null : _fetchAllData,
@@ -346,7 +354,9 @@ class _HomeSectionState extends State<HomeSection>
             Text(
               'Welcome back, ${widget.managerName ?? 'App Manager'}',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.8),
               ),
             ),
           ],
@@ -392,28 +402,28 @@ class _HomeSectionState extends State<HomeSection>
         'title': 'Total Users',
         'value': totalUsers.toString(),
         'icon': Icons.people_rounded,
-        'color': Theme.of(context).colorScheme.primary.withOpacity(0.5),
+        'color': Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
         'change': '+${(totalUsers * 0.05).toInt()}', // Placeholder
       },
       {
         'title': 'Active Events',
         'value': activeEvents.toString(),
         'icon': Icons.event_rounded,
-        'color': Theme.of(context).colorScheme.secondary.withOpacity(0.6),
+        'color': Theme.of(context).colorScheme.secondary.withValues(alpha: 0.6),
         'change': '+${(activeEvents * 0.1).toInt()}',
       },
       {
         'title': 'Pending Reports',
         'value': pendingReports.toString(),
         'icon': Icons.inbox_rounded,
-        'color': Theme.of(context).colorScheme.error.withOpacity(0.5),
+        'color': Theme.of(context).colorScheme.error.withValues(alpha: 0.5),
         'change': '+${(pendingReports * 0.08).toInt()}',
       },
       {
         'title': 'Active Clubs',
         'value': activeClubs.toString(),
         'icon': Icons.groups_rounded,
-        'color': Theme.of(context).colorScheme.tertiary.withOpacity(0.6),
+        'color': Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
         'change': '+${(activeClubs * 0.12).toInt()}',
       },
     ];
@@ -476,7 +486,7 @@ class _HomeSectionState extends State<HomeSection>
                       decoration: BoxDecoration(
                         color: Theme.of(
                           context,
-                        ).colorScheme.onPrimary.withOpacity(0.2),
+                        ).colorScheme.onPrimary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -514,7 +524,9 @@ class _HomeSectionState extends State<HomeSection>
         child: Text(
           'No club data available.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
       );
@@ -618,9 +630,10 @@ class _HomeSectionState extends State<HomeSection>
                                     style: Theme.of(
                                       context,
                                     ).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface.withOpacity(0.8),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.8),
                                     ),
                                     textAlign: TextAlign.center,
                                     maxLines: 2,
@@ -652,9 +665,8 @@ class _HomeSectionState extends State<HomeSection>
                                 style: Theme.of(
                                   context,
                                 ).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface.withOpacity(0.8),
+                                  color: Theme.of(context).colorScheme.onSurface
+                                      .withValues(alpha: 0.8),
                                 ),
                               );
                             },
@@ -719,7 +731,9 @@ class _HomeSectionState extends State<HomeSection>
         child: Text(
           'No attendance data available.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
       );
@@ -866,7 +880,7 @@ class _HomeSectionState extends State<HomeSection>
                                           color: Theme.of(context)
                                               .colorScheme
                                               .onSurface
-                                              .withOpacity(0.8),
+                                              .withValues(alpha: 0.8),
                                           fontSize: 10,
                                         ),
                                         textAlign: TextAlign.center,
@@ -904,9 +918,10 @@ class _HomeSectionState extends State<HomeSection>
                                     style: Theme.of(
                                       context,
                                     ).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface.withOpacity(0.8),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.8),
                                     ),
                                   );
                                 },
@@ -938,9 +953,8 @@ class _HomeSectionState extends State<HomeSection>
                                 show: true,
                                 gradient: LinearGradient(
                                   colors: [
-                                    Theme.of(
-                                      context,
-                                    ).colorScheme.primary.withOpacity(0.2),
+                                    Theme.of(context).colorScheme.primary
+                                        .withValues(alpha: 0.2),
                                     Colors.transparent,
                                   ],
                                   begin: Alignment.topCenter,

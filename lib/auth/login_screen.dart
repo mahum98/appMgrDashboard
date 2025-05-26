@@ -1,15 +1,16 @@
 import 'package:appmgr_dashboard/admin_dashboard.dart';
 import 'package:appmgr_dashboard/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _auth = FirebaseAuth.instance;
@@ -24,7 +25,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-    _animation = CurvedAnimation(parent: _animationController, curve: Curves.easeInOut);
+    _animation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
     _animationController.forward();
   }
 
@@ -46,11 +50,13 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       );
 
       final user = credential.user;
-      if (user != null && mounted) { // Check mounted again after async operation
-        final managerDoc = await _firestore
-            .collection('appManagers')
-            .where('managerEmail', isEqualTo: user.email)
-            .get();
+      if (user != null && mounted) {
+        // Check mounted again after async operation
+        final managerDoc =
+            await _firestore
+                .collection('appManagers')
+                .where('managerEmail', isEqualTo: user.email)
+                .get();
 
         if (managerDoc.docs.isNotEmpty && mounted) {
           Navigator.pushReplacement(
@@ -73,7 +79,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         }
       }
     } catch (e) {
-      if (mounted) { // Check mounted before showing snackbar
+      if (mounted) {
+        // Check mounted before showing snackbar
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -98,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              AppTheme.primaryColor.withOpacity(0.8),
+              AppTheme.primaryColor.withValues(alpha: 0.8),
               AppTheme.secondaryColor,
             ],
           ),
@@ -127,7 +134,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                     opacity: _animation,
                     child: Text(
                       'Welcome Back, App Manager',
-                      style: Theme.of(context).textTheme.headlineLarge!.copyWith(
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineLarge!.copyWith(
                         color: Colors.white,
                         shadows: [
                           Shadow(
@@ -143,7 +152,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   const SizedBox(height: 10),
                   Text(
                     'Please sign in to continue.',
-                    style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.white70),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall!.copyWith(color: Colors.white70),
                   ),
                   const SizedBox(height: 40),
                   _buildTextField(
@@ -167,7 +178,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: AppTheme.primaryColor,
-                        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 40,
+                          vertical: 15,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -185,7 +199,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   const SizedBox(height: 20),
                   TextButton(
                     onPressed: () {
-                      if (mounted) { // Check mounted before showing snackbar
+                      if (mounted) {
+                        // Check mounted before showing snackbar
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -238,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           borderSide: BorderSide(color: Colors.white),
         ),
         filled: true,
-        fillColor: Colors.white.withOpacity(0.1),
+        fillColor: Colors.white.withValues(alpha: 0.1),
         labelStyle: TextStyle(color: Colors.white70),
       ),
       obscureText: obscureText,

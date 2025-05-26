@@ -110,17 +110,20 @@ class _ReportsSectionState extends State<ReportsSection> {
   }
 
   Widget _buildReportTable(
-      BuildContext context,
-      List<QueryDocumentSnapshot> reports,
-      ) {
+    BuildContext context,
+    List<QueryDocumentSnapshot> reports,
+  ) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), // Reduced margin
+      margin: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 8,
+      ), // Reduced margin
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 6,
             offset: const Offset(0, 3),
@@ -131,7 +134,9 @@ class _ReportsSectionState extends State<ReportsSection> {
         scrollDirection: Axis.vertical, // Only vertical scrolling
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minWidth: MediaQuery.of(context).size.width - 48, // Adjusted for new margin
+            minWidth:
+                MediaQuery.of(context).size.width -
+                48, // Adjusted for new margin
           ),
           child: DataTable(
             columnSpacing: 16, // Reduced spacing for better fit
@@ -139,7 +144,7 @@ class _ReportsSectionState extends State<ReportsSection> {
             headingRowHeight: 40, // Reduced header height
             horizontalMargin: 16, // Adjusted margin
             headingRowColor: MaterialStateProperty.all(
-              AppTheme.primaryColor.withOpacity(0.05),
+              AppTheme.primaryColor.withValues(alpha: 0.05),
             ),
             decoration: BoxDecoration(
               border: Border(right: BorderSide(color: Colors.grey[300]!)),
@@ -209,9 +214,10 @@ class _ReportsSectionState extends State<ReportsSection> {
                 ),
               ),
             ],
-            rows: reports
-                .map((report) => _buildReportRow(context, report))
-                .toList(),
+            rows:
+                reports
+                    .map((report) => _buildReportRow(context, report))
+                    .toList(),
           ),
         ),
       ),

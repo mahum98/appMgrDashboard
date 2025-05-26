@@ -237,8 +237,8 @@ class _UsersSectionState extends State<UsersSection> {
                                 setState(() => _selectedFilter = 'All Users');
                             },
                             backgroundColor: Colors.grey[100],
-                            selectedColor: AppTheme.primaryColor.withOpacity(
-                              0.2,
+                            selectedColor: AppTheme.primaryColor.withValues(
+                              alpha: 0.2,
                             ),
                             checkmarkColor: AppTheme.primaryColor,
                             padding: const EdgeInsets.symmetric(
@@ -255,7 +255,7 @@ class _UsersSectionState extends State<UsersSection> {
                                 setState(() => _selectedFilter = 'Active');
                             },
                             backgroundColor: Colors.grey[100],
-                            selectedColor: Colors.green.withOpacity(0.2),
+                            selectedColor: Colors.green.withValues(alpha: 0.2),
                             checkmarkColor: Colors.green,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -271,7 +271,7 @@ class _UsersSectionState extends State<UsersSection> {
                                 setState(() => _selectedFilter = 'Suspended');
                             },
                             backgroundColor: Colors.grey[100],
-                            selectedColor: Colors.red.withOpacity(0.2),
+                            selectedColor: Colors.red.withValues(alpha: 0.2),
                             checkmarkColor: Colors.red,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -413,7 +413,7 @@ class _UsersSectionState extends State<UsersSection> {
                       headingRowHeight: 40, // Reduced header height
                       horizontalMargin: 16, // Adjusted margin
                       headingRowColor: MaterialStateProperty.all(
-                        AppTheme.primaryColor.withOpacity(0.05),
+                        AppTheme.primaryColor.withValues(alpha: 0.05),
                       ),
                       dividerThickness: 1,
                       showCheckboxColumn: false,
@@ -472,7 +472,7 @@ class _UsersSectionState extends State<UsersSection> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -676,7 +676,7 @@ class _UsersSectionState extends State<UsersSection> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message, style: Theme.of(context).textTheme.bodyMedium),
-          backgroundColor: AppTheme.primaryColor.withOpacity(0.9),
+          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

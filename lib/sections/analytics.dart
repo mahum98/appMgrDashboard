@@ -282,7 +282,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                       dotData: const FlDotData(show: false),
                       belowBarData: BarAreaData(
                         show: true,
-                        color: Colors.blueAccent.withOpacity(0.1),
+                        color: Colors.blueAccent.withValues(alpha: 0.1),
                       ),
                     ),
                   ],

@@ -98,7 +98,7 @@ class _AdminDashboardState extends State<AdminDashboard>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message, style: Theme.of(context).textTheme.bodyMedium),
-          backgroundColor: AppTheme.primaryColor.withOpacity(0.9),
+          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

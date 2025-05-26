@@ -2,20 +2,32 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   // Color Palette - Refined Purple Theme
-  static const Color primaryColor = Color(0xFF6200EE); // Material Design primary purple
-  static const Color primaryVariant = Color(0xFF3700B3); // Darker purple for depth
+  static const Color primaryColor = Color(
+    0xFF6200EE,
+  ); // Material Design primary purple
+  static const Color primaryVariant = Color(
+    0xFF3700B3,
+  ); // Darker purple for depth
   static const Color secondaryColor = Color(0xFFBB86FC); // Light purple accent
-  static const Color surfaceLight = Color(0xFFF5F0FF); // Very light purple tint for surfaces
-  static const Color errorColor = Color(0xFFB00020); // Material Design error color
+  static const Color surfaceLight = Color(
+    0xFFF5F0FF,
+  ); // Very light purple tint for surfaces
+  static const Color errorColor = Color(
+    0xFFB00020,
+  ); // Material Design error color
   static const Color backgroundColor = Colors.white;
-  static const Color textPrimary = Color(0xFF1F1F1F); // Nearly black for primary text
-  static const Color textSecondary = Color(0xFF6E6E6E); // Gray for secondary text
+  static const Color textPrimary = Color(
+    0xFF1F1F1F,
+  ); // Nearly black for primary text
+  static const Color textSecondary = Color(
+    0xFF6E6E6E,
+  ); // Gray for secondary text
 
   // Elevation
   static List<BoxShadow> getShadow({double elevation = 1.0}) {
     return [
       BoxShadow(
-        color: Colors.black.withOpacity(0.05 * elevation),
+        color: Colors.black.withValues(alpha: 0.05 * elevation),
         blurRadius: 6.0 * elevation,
         spreadRadius: 1.0,
         offset: Offset(0, 2.0 * elevation),
@@ -105,7 +117,7 @@ class AppTheme {
         style: ButtonStyle(
           backgroundColor: MaterialStateProperty.resolveWith<Color>((states) {
             if (states.contains(MaterialState.disabled)) {
-              return primaryColor.withOpacity(0.3);
+              return primaryColor.withValues(alpha: 0.3);
             }
             return primaryColor;
           }),
@@ -120,10 +132,10 @@ class AppTheme {
           textStyle: MaterialStateProperty.all(buttonText),
           overlayColor: MaterialStateProperty.resolveWith<Color?>((states) {
             if (states.contains(MaterialState.hovered)) {
-              return Colors.white.withOpacity(0.1);
+              return Colors.white.withValues(alpha: 0.1);
             }
             if (states.contains(MaterialState.pressed)) {
-              return Colors.white.withOpacity(0.2);
+              return Colors.white.withValues(alpha: 0.2);
             }
             return null;
           }),
@@ -134,7 +146,7 @@ class AppTheme {
           foregroundColor: MaterialStateProperty.all(primaryColor),
           side: MaterialStateProperty.resolveWith<BorderSide>((states) {
             if (states.contains(MaterialState.disabled)) {
-              return BorderSide(color: primaryColor.withOpacity(0.3));
+              return BorderSide(color: primaryColor.withValues(alpha: 0.3));
             }
             return BorderSide(color: primaryColor);
           }),
@@ -144,7 +156,9 @@ class AppTheme {
           shape: MaterialStateProperty.all(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          textStyle: MaterialStateProperty.all(buttonText.copyWith(color: primaryColor)),
+          textStyle: MaterialStateProperty.all(
+            buttonText.copyWith(color: primaryColor),
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -153,7 +167,9 @@ class AppTheme {
           padding: MaterialStateProperty.all(
             const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           ),
-          textStyle: MaterialStateProperty.all(buttonText.copyWith(color: primaryColor)),
+          textStyle: MaterialStateProperty.all(
+            buttonText.copyWith(color: primaryColor),
+          ),
         ),
       ),
       cardTheme: CardTheme(
@@ -166,12 +182,12 @@ class AppTheme {
         headingRowColor: MaterialStateProperty.all(surfaceLight),
         dataRowColor: MaterialStateProperty.resolveWith((states) {
           return states.contains(MaterialState.hovered)
-              ? surfaceLight.withOpacity(0.5)
+              ? surfaceLight.withValues(alpha: 0.5)
               : backgroundColor;
         }),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withOpacity(0.1)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
         ),
         columnSpacing: 32,
         horizontalMargin: 24,
@@ -189,20 +205,23 @@ class AppTheme {
         onPrimary: Colors.white,
         onSecondary: textPrimary,
         onSurface: textPrimary,
-        primaryContainer: primaryColor.withOpacity(0.1),
+        primaryContainer: primaryColor.withValues(alpha: 0.1),
         onPrimaryContainer: primaryColor,
         background: backgroundColor,
         onBackground: textPrimary,
       ),
       dividerTheme: DividerThemeData(
-        color: Colors.grey.withOpacity(0.15),
+        color: Colors.grey.withValues(alpha: 0.15),
         thickness: 1,
         space: 32,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceLight,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -224,7 +243,9 @@ class AppTheme {
           borderSide: BorderSide(color: errorColor, width: 1),
         ),
         labelStyle: bodyMedium.copyWith(color: textSecondary),
-        hintStyle: bodyMedium.copyWith(color: textSecondary.withOpacity(0.7)),
+        hintStyle: bodyMedium.copyWith(
+          color: textSecondary.withValues(alpha: 0.7),
+        ),
         prefixIconColor: textSecondary,
         suffixIconColor: textSecondary,
         errorStyle: bodySmall.copyWith(color: errorColor),
@@ -236,7 +257,7 @@ class AppTheme {
           }
           return Colors.transparent;
         }),
-        side: BorderSide(width: 1.5, color: Colors.grey.withOpacity(0.5)),
+        side: BorderSide(width: 1.5, color: Colors.grey.withValues(alpha: 0.5)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       radioTheme: RadioThemeData(
@@ -244,7 +265,7 @@ class AppTheme {
           if (states.contains(MaterialState.selected)) {
             return primaryColor;
           }
-          return Colors.grey.withOpacity(0.5);
+          return Colors.grey.withValues(alpha: 0.5);
         }),
       ),
       switchTheme: SwitchThemeData(
@@ -256,16 +277,16 @@ class AppTheme {
         }),
         trackColor: MaterialStateProperty.resolveWith<Color>((states) {
           if (states.contains(MaterialState.selected)) {
-            return primaryColor.withOpacity(0.3);
+            return primaryColor.withValues(alpha: 0.3);
           }
           return Colors.grey.shade300;
         }),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: primaryColor,
-        inactiveTrackColor: primaryColor.withOpacity(0.2),
+        inactiveTrackColor: primaryColor.withValues(alpha: 0.2),
         thumbColor: primaryColor,
-        overlayColor: primaryColor.withOpacity(0.2),
+        overlayColor: primaryColor.withValues(alpha: 0.2),
         valueIndicatorColor: primaryColor,
         valueIndicatorTextStyle: bodySmall.copyWith(
           color: Colors.white,
@@ -274,8 +295,8 @@ class AppTheme {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primaryColor,
-        linearTrackColor: primaryColor.withOpacity(0.2),
-        circularTrackColor: primaryColor.withOpacity(0.2),
+        linearTrackColor: primaryColor.withValues(alpha: 0.2),
+        circularTrackColor: primaryColor.withValues(alpha: 0.2),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: primaryVariant,
@@ -296,7 +317,7 @@ class AppTheme {
         labelStyle: bodySmall.copyWith(color: primaryColor),
         secondaryLabelStyle: bodySmall.copyWith(color: Colors.white),
         secondarySelectedColor: primaryColor,
-        selectedColor: primaryColor.withOpacity(0.2),
+        selectedColor: primaryColor.withValues(alpha: 0.2),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
       ),
@@ -310,7 +331,7 @@ class AppTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: primaryVariant.withOpacity(0.9),
+          color: primaryVariant.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(8),
         ),
         textStyle: bodySmall.copyWith(color: Colors.white),
@@ -341,15 +362,21 @@ class AppTheme {
         headlineLarge: headlineLarge.copyWith(color: Colors.white),
         headlineMedium: headlineMedium.copyWith(color: Colors.white),
         headlineSmall: headlineSmall.copyWith(color: Colors.white),
-        bodyLarge: bodyLarge.copyWith(color: Colors.white.withOpacity(0.87)),
-        bodyMedium: bodyMedium.copyWith(color: Colors.white.withOpacity(0.87)),
-        bodySmall: bodySmall.copyWith(color: Colors.white.withOpacity(0.6)),
+        bodyLarge: bodyLarge.copyWith(
+          color: Colors.white.withValues(alpha: 0.87),
+        ),
+        bodyMedium: bodyMedium.copyWith(
+          color: Colors.white.withValues(alpha: 0.87),
+        ),
+        bodySmall: bodySmall.copyWith(
+          color: Colors.white.withValues(alpha: 0.6),
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: MaterialStateProperty.resolveWith<Color>((states) {
             if (states.contains(MaterialState.disabled)) {
-              return primaryColor.withOpacity(0.3);
+              return primaryColor.withValues(alpha: 0.3);
             }
             return primaryColor;
           }),
@@ -369,7 +396,7 @@ class AppTheme {
           foregroundColor: MaterialStateProperty.all(secondaryColor),
           side: MaterialStateProperty.resolveWith<BorderSide>((states) {
             if (states.contains(MaterialState.disabled)) {
-              return BorderSide(color: secondaryColor.withOpacity(0.3));
+              return BorderSide(color: secondaryColor.withValues(alpha: 0.3));
             }
             return BorderSide(color: secondaryColor);
           }),
@@ -379,7 +406,9 @@ class AppTheme {
           shape: MaterialStateProperty.all(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          textStyle: MaterialStateProperty.all(buttonText.copyWith(color: secondaryColor)),
+          textStyle: MaterialStateProperty.all(
+            buttonText.copyWith(color: secondaryColor),
+          ),
         ),
       ),
       cardTheme: CardTheme(
@@ -389,15 +418,17 @@ class AppTheme {
         margin: EdgeInsets.zero,
       ),
       dataTableTheme: DataTableThemeData(
-        headingRowColor: MaterialStateProperty.all(darkSurface.withOpacity(0.7)),
+        headingRowColor: MaterialStateProperty.all(
+          darkSurface.withValues(alpha: 0.7),
+        ),
         dataRowColor: MaterialStateProperty.resolveWith((states) {
           return states.contains(MaterialState.hovered)
-              ? darkSurface.withOpacity(0.5)
+              ? darkSurface.withValues(alpha: 0.5)
               : darkBackground;
         }),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withOpacity(0.1)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         ),
         columnSpacing: 32,
         horizontalMargin: 24,
@@ -405,7 +436,9 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: secondaryColor,
         ),
-        dataTextStyle: bodyMedium.copyWith(color: Colors.white.withOpacity(0.87)),
+        dataTextStyle: bodyMedium.copyWith(
+          color: Colors.white.withValues(alpha: 0.87),
+        ),
       ),
       colorScheme: ColorScheme.dark(
         primary: secondaryColor,
@@ -414,21 +447,24 @@ class AppTheme {
         surface: darkSurface,
         onPrimary: Colors.black,
         onSecondary: Colors.white,
-        onSurface: Colors.white.withOpacity(0.87),
-        primaryContainer: secondaryColor.withOpacity(0.12),
+        onSurface: Colors.white.withValues(alpha: 0.87),
+        primaryContainer: secondaryColor.withValues(alpha: 0.12),
         onPrimaryContainer: secondaryColor,
         background: darkBackground,
-        onBackground: Colors.white.withOpacity(0.87),
+        onBackground: Colors.white.withValues(alpha: 0.87),
       ),
       dividerTheme: DividerThemeData(
-        color: Colors.white.withOpacity(0.12),
+        color: Colors.white.withValues(alpha: 0.12),
         thickness: 1,
         space: 32,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: darkSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -449,10 +485,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: darkError, width: 1),
         ),
-        labelStyle: bodyMedium.copyWith(color: Colors.white.withOpacity(0.6)),
-        hintStyle: bodyMedium.copyWith(color: Colors.white.withOpacity(0.4)),
-        prefixIconColor: Colors.white.withOpacity(0.7),
-        suffixIconColor: Colors.white.withOpacity(0.7),
+        labelStyle: bodyMedium.copyWith(
+          color: Colors.white.withValues(alpha: 0.6),
+        ),
+        hintStyle: bodyMedium.copyWith(
+          color: Colors.white.withValues(alpha: 0.4),
+        ),
+        prefixIconColor: Colors.white.withValues(alpha: 0.7),
+        suffixIconColor: Colors.white.withValues(alpha: 0.7),
         errorStyle: bodySmall.copyWith(color: darkError),
       ),
       checkboxTheme: CheckboxThemeData(
@@ -462,7 +502,10 @@ class AppTheme {
           }
           return Colors.transparent;
         }),
-        side: BorderSide(width: 1.5, color: Colors.white.withOpacity(0.5)),
+        side: BorderSide(
+          width: 1.5,
+          color: Colors.white.withValues(alpha: 0.5),
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       radioTheme: RadioThemeData(
@@ -470,7 +513,7 @@ class AppTheme {
           if (states.contains(MaterialState.selected)) {
             return secondaryColor;
           }
-          return Colors.white.withOpacity(0.5);
+          return Colors.white.withValues(alpha: 0.5);
         }),
       ),
       switchTheme: SwitchThemeData(
@@ -482,16 +525,16 @@ class AppTheme {
         }),
         trackColor: MaterialStateProperty.resolveWith<Color>((states) {
           if (states.contains(MaterialState.selected)) {
-            return secondaryColor.withOpacity(0.3);
+            return secondaryColor.withValues(alpha: 0.3);
           }
           return Colors.grey.shade700;
         }),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: secondaryColor,
-        inactiveTrackColor: secondaryColor.withOpacity(0.2),
+        inactiveTrackColor: secondaryColor.withValues(alpha: 0.2),
         thumbColor: secondaryColor,
-        overlayColor: secondaryColor.withOpacity(0.2),
+        overlayColor: secondaryColor.withValues(alpha: 0.2),
         valueIndicatorColor: secondaryColor,
         valueIndicatorTextStyle: bodySmall.copyWith(
           color: Colors.black,
@@ -500,8 +543,8 @@ class AppTheme {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: secondaryColor,
-        linearTrackColor: secondaryColor.withOpacity(0.2),
-        circularTrackColor: secondaryColor.withOpacity(0.2),
+        linearTrackColor: secondaryColor.withValues(alpha: 0.2),
+        circularTrackColor: secondaryColor.withValues(alpha: 0.2),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: darkSurface,
@@ -513,22 +556,24 @@ class AppTheme {
       dialogTheme: DialogTheme(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         titleTextStyle: headlineSmall.copyWith(color: Colors.white),
-        contentTextStyle: bodyMedium.copyWith(color: Colors.white.withOpacity(0.87)),
+        contentTextStyle: bodyMedium.copyWith(
+          color: Colors.white.withValues(alpha: 0.87),
+        ),
         backgroundColor: darkSurface,
         elevation: 8,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: darkSurface.withOpacity(0.7),
+        backgroundColor: darkSurface.withValues(alpha: 0.7),
         labelStyle: bodySmall.copyWith(color: secondaryColor),
         secondaryLabelStyle: bodySmall.copyWith(color: Colors.black),
         secondarySelectedColor: secondaryColor,
-        selectedColor: secondaryColor.withOpacity(0.2),
+        selectedColor: secondaryColor.withValues(alpha: 0.2),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
       ),
       tabBarTheme: TabBarTheme(
         labelColor: secondaryColor,
-        unselectedLabelColor: Colors.white.withOpacity(0.6),
+        unselectedLabelColor: Colors.white.withValues(alpha: 0.6),
         indicatorColor: secondaryColor,
         indicatorSize: TabBarIndicatorSize.label,
         labelStyle: bodyMedium.copyWith(fontWeight: FontWeight.w600),
@@ -536,7 +581,7 @@ class AppTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: darkSurface.withOpacity(0.9),
+          color: darkSurface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(8),
         ),
         textStyle: bodySmall.copyWith(color: Colors.white),

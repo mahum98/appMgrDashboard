@@ -8,10 +8,10 @@ class CampusActivityHeatmap extends StatefulWidget {
   const CampusActivityHeatmap({super.key});
 
   @override
-  _CampusActivityHeatmapState createState() => _CampusActivityHeatmapState();
+  CampusActivityHeatmapState createState() => CampusActivityHeatmapState();
 }
 
-class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
+class CampusActivityHeatmapState extends State<CampusActivityHeatmap>
     with TickerProviderStateMixin {
   Map<String, int> dayCounts = {};
   bool isLoading = true;
@@ -75,8 +75,10 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
 
   Widget _buildLoading() {
     return Shimmer.fromColors(
-      baseColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
-      highlightColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+      baseColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+      highlightColor: Theme.of(
+        context,
+      ).colorScheme.onSurface.withValues(alpha: 0.2),
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 12),
         padding: const EdgeInsets.all(16),
@@ -119,7 +121,7 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.error.withOpacity(0.1),
+              color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -140,7 +142,9 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
           Text(
             errorMessage ?? 'Failed to load heatmap data.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.6),
             ),
             textAlign: TextAlign.center,
           ),
@@ -180,7 +184,7 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -226,7 +230,7 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
                               ).textTheme.bodySmall?.copyWith(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.7),
+                                ).colorScheme.onSurface.withValues(alpha: 0.7),
                               ),
                             ),
                           ],
@@ -254,7 +258,9 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
         child: Text(
           'No event activity data available.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
       );
@@ -332,12 +338,15 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
                               ? Color.lerp(
                                 Theme.of(
                                   context,
-                                ).colorScheme.primary.withOpacity(0.3),
+                                ).colorScheme.primary.withValues(alpha: 0.3),
                                 Theme.of(context).colorScheme.primary,
                                 intensity * _fadeAnimation.value,
                               )!
-                              : Theme.of(context).colorScheme.surfaceVariant
-                                  .withOpacity(0.5 * _fadeAnimation.value);
+                              : Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest.withValues(
+                                alpha: 0.5 * _fadeAnimation.value,
+                              );
                       return Container(
                         decoration: BoxDecoration(
                           color: color,
@@ -346,9 +355,10 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
                               count > 0
                                   ? [
                                     BoxShadow(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary.withOpacity(0.2),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary
+                                          .withValues(alpha: 0.2),
                                       blurRadius: 4,
                                       offset: const Offset(0, 2),
                                     ),
@@ -412,7 +422,7 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -435,7 +445,7 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
         final int value = (step * index).round();
         final color =
             Color.lerp(
-              Theme.of(context).colorScheme.primary.withOpacity(0.3),
+              Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
               Theme.of(context).colorScheme.primary,
               intensity,
             )!;
@@ -453,7 +463,9 @@ class _CampusActivityHeatmapState extends State<CampusActivityHeatmap>
             Text(
               value.toString(),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.8),
               ),
             ),
           ],

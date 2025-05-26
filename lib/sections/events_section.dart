@@ -55,7 +55,7 @@ class _EventsSectionState extends State<EventsSection> {
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                     spreadRadius: 1,
                     blurRadius: 4,
                     offset: Offset(0, 2),
@@ -168,7 +168,7 @@ class _EventsSectionState extends State<EventsSection> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 6,
             offset: Offset(0, 3),
@@ -189,7 +189,7 @@ class _EventsSectionState extends State<EventsSection> {
             headingRowHeight: 40, // Reduced header height
             horizontalMargin: 16, // Adjusted margin
             headingRowColor: MaterialStateProperty.all(
-              AppTheme.primaryColor.withOpacity(0.05),
+              AppTheme.primaryColor.withValues(alpha: 0.05),
             ),
             decoration: BoxDecoration(
               border: Border(right: BorderSide(color: Colors.grey[300]!)),
