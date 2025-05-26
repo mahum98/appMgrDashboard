@@ -13,10 +13,10 @@ class HomeSection extends StatefulWidget {
   const HomeSection({this.managerName, /*required this.loaded,*/ super.key});
 
   @override
-  _HomeSectionState createState() => _HomeSectionState();
+  HomeSectionState createState() => HomeSectionState();
 }
 
-class _HomeSectionState extends State<HomeSection>
+class HomeSectionState extends State<HomeSection>
     with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
