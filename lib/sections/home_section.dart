@@ -720,6 +720,17 @@ class _HomeSectionState extends State<HomeSection>
       );
     }
 
+    // Sort attendanceTrends by date
+    attendanceTrends.sort((a, b) {
+      final dateA =
+          DateTime.tryParse(a['date']?.toString() ?? '') ??
+          DateTime.now().subtract(Duration(days: a['eventIndex'] * 7));
+      final dateB =
+          DateTime.tryParse(b['date']?.toString() ?? '') ??
+          DateTime.now().subtract(Duration(days: b['eventIndex'] * 7));
+      return dateA.compareTo(dateB);
+    });
+
     // Aggregate data by month or week
     Map<String, double> aggregatedData = {};
     final DateFormat formatter =
@@ -733,11 +744,18 @@ class _HomeSectionState extends State<HomeSection>
       aggregatedData[key] = (aggregatedData[key] ?? 0.0) + attended;
     }
 
+    // Create a sorted list of keys
+    final sortedKeys = aggregatedData.keys.toList();
+
+    // Create spots using sorted keys
     final spots =
-        aggregatedData.entries.toList().asMap().entries.map((entry) {
+        sortedKeys.asMap().entries.map((entry) {
           final index = entry.key;
-          final data = entry.value;
-          return FlSpot(index.toDouble(), data.value * _chartAnimation.value);
+          final key = entry.value;
+          return FlSpot(
+            index.toDouble(),
+            aggregatedData[key]! * _chartAnimation.value,
+          );
         }).toList();
 
     return FadeTransition(
@@ -808,7 +826,7 @@ class _HomeSectionState extends State<HomeSection>
                 scrollDirection: Axis.horizontal,
                 child: SizedBox(
                   width:
-                      aggregatedData.length *
+                      sortedKeys.length *
                       60.0, // Adjust width based on data points
                   child: AnimatedBuilder(
                     animation: _chartAnimation,
