@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 
+import 'campus_activity_heatmap.dart';
+
 class HomeSection extends StatefulWidget {
   final String? managerName;
   const HomeSection({this.managerName, super.key});
@@ -316,7 +318,10 @@ class _HomeSectionState extends State<HomeSection>
                           _buildTopClubsChart(),
                           const SizedBox(height: 12),
                           _buildAttendanceTrendChart(),
+                          const SizedBox(height: 12),
+                          const CampusActivityHeatmap(),
                           const SizedBox(height: 20),
+                          // Add the new widget here
                         ],
                       ),
                     ),
@@ -414,8 +419,8 @@ class _HomeSectionState extends State<HomeSection>
         crossAxisCount: _getCrossAxisCount(context),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
         childAspectRatio: 1.2,
         children:
             stats.map((stat) {
@@ -777,8 +782,8 @@ class _HomeSectionState extends State<HomeSection>
                 DropdownButton<String>(
                   value: timePeriod,
                   items: [
-                    DropdownMenuItem(value: 'month', child: Text('By Month')),
                     DropdownMenuItem(value: 'week', child: Text('By Week')),
+                    DropdownMenuItem(value: 'month', child: Text('By Month')),
                   ],
                   onChanged: (value) {
                     if (value != null) {

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class LeaderboardService {
-  static const String baseUrl = 'http://192.168.100.240:5000';
+  static const String baseUrl = 'http://192.168.18.129:5000';
   //  'https://event-prediction-unihub-fb067f672467.herokuapp.com';
 
   static Future<Map<String, dynamic>> getLeaderboardData() async {
