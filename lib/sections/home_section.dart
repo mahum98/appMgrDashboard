@@ -9,7 +9,8 @@ import 'campus_activity_heatmap.dart';
 
 class HomeSection extends StatefulWidget {
   final String? managerName;
-  const HomeSection({this.managerName, super.key});
+  //final bool loaded;
+  const HomeSection({this.managerName, /*required this.loaded,*/ super.key});
 
   @override
   _HomeSectionState createState() => _HomeSectionState();
@@ -55,7 +56,8 @@ class _HomeSectionState extends State<HomeSection>
     _chartAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _chartController, curve: Curves.easeInOutCubic),
     );
-    _fetchAllData();
+    /*!widget.loaded ?*/
+    _fetchAllData() /* : null*/;
   }
 
   @override

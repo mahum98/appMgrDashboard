@@ -5,7 +5,8 @@ import 'package:shimmer/shimmer.dart';
 import '../services/analytics_service.dart';
 
 class EngagementPage extends StatefulWidget {
-  const EngagementPage({super.key});
+  // final bool loaded;
+  const EngagementPage({/*required this.loaded,*/ super.key});
 
   @override
   State<EngagementPage> createState() => _EngagementPageState();
@@ -45,7 +46,8 @@ class _EngagementPageState extends State<EngagementPage>
     _pieAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _pieController, curve: Curves.easeInOutCubic),
     );
-    _loadReports();
+    /*!widget.loaded ?*/
+    _loadReports() /*: null*/;
   }
 
   @override

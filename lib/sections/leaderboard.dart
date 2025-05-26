@@ -1,4 +1,5 @@
 import 'package:appmgr_dashboard/services/leaderboard_service.dart';
+import 'package:appmgr_dashboard/theme.dart';
 import 'package:appmgr_dashboard/user.dart';
 import 'package:appmgr_dashboard/user_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -6,7 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 class LeaderboardPage extends StatefulWidget {
-  const LeaderboardPage({super.key});
+  // final bool loaded;
+  const LeaderboardPage({super.key /*, required this.loaded*/});
 
   @override
   State<LeaderboardPage> createState() => _LeaderboardPageState();
@@ -49,7 +51,8 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         curve: Curves.easeInOutCubic,
       ),
     );
-    _fetchLeaderboard();
+    /*!widget.loaded ?*/
+    _fetchLeaderboard() /*: null*/;
   }
 
   @override
@@ -151,8 +154,10 @@ class _LeaderboardPageState extends State<LeaderboardPage>
 
   Widget _buildLoading() {
     return Shimmer.fromColors(
-      baseColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
-      highlightColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+      baseColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+      highlightColor: Theme.of(
+        context,
+      ).colorScheme.onSurface.withValues(alpha: 0.2),
       child: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -200,7 +205,9 @@ class _LeaderboardPageState extends State<LeaderboardPage>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.error.withOpacity(0.1),
+                color: Theme.of(
+                  context,
+                ).colorScheme.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -221,7 +228,9 @@ class _LeaderboardPageState extends State<LeaderboardPage>
             Text(
               _errorMessage ?? 'Failed to load leaderboard data.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -261,21 +270,21 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         child: Text(
           'No entries in $title',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
       );
     }
 
-    final averageScore =
-        data.isNotEmpty
-            ? data.fold(
-                  0.0,
-                  (sum, item) =>
-                      sum + (item['engagementScore'] ?? 0).toDouble(),
-                ) /
-                data.length
-            : 100.0;
+    // Calculate min and max scores
+    final scores =
+        data.map((item) => (item['engagementScore'] ?? 0).toDouble()).toList();
+    final minScore =
+        scores.isNotEmpty ? scores.reduce((a, b) => a < b ? a : b) : 0.0;
+    final maxScore =
+        scores.isNotEmpty ? scores.reduce((a, b) => a > b ? a : b) : 100.0;
 
     return FadeTransition(
       opacity: _fadeAnimation,
@@ -320,10 +329,11 @@ class _LeaderboardPageState extends State<LeaderboardPage>
               final id = isClub ? item['clubID'] : item['userID'];
               final score = (item['engagementScore'] ?? 0).toDouble();
               final rank = index + 1;
+              // Calculate progress relative to the range of scores
               final progress =
-                  averageScore != 0
-                      ? (score / averageScore).clamp(0.0, 1.0)
-                      : 0.0;
+                  maxScore != minScore
+                      ? (score - minScore) / (maxScore - minScore)
+                      : 1.0; // If all scores are the same, show full progress
               return FutureBuilder<List<String>>(
                 future: Future.wait([
                   _getDisplayName(id, isClub),
@@ -396,7 +406,8 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                                       Row(
                                         children: [
                                           CircleAvatar(
-                                            backgroundColor: getRankColor(rank),
+                                            backgroundColor:
+                                                AppTheme.secondaryColor,
                                             radius: 14,
                                             child: Text(
                                               '$rank',
@@ -440,7 +451,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                                             color: Theme.of(context)
                                                 .colorScheme
                                                 .onSurface
-                                                .withOpacity(0.8),
+                                                .withValues(alpha: 0.8),
                                           ),
                                         ),
                                       ),
@@ -480,8 +491,8 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                                   backgroundColor:
                                       Theme.of(
                                         context,
-                                      ).colorScheme.surfaceVariant,
-                                  color: getRankColor(rank),
+                                      ).colorScheme.surfaceContainerHighest,
+                                  color: AppTheme.secondaryColor,
                                   borderRadius: BorderRadius.circular(6),
                                 );
                               },
@@ -512,7 +523,9 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         child: Text(
           'No recent high-engagement events',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
       );
@@ -595,7 +608,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                               ).textTheme.bodySmall?.copyWith(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface.withOpacity(0.8),
+                                ).colorScheme.onSurface.withValues(alpha: 0.8),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -607,9 +620,8 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                                 style: Theme.of(
                                   context,
                                 ).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface.withOpacity(0.8),
+                                  color: Theme.of(context).colorScheme.onSurface
+                                      .withValues(alpha: 0.8),
                                 ),
                               ),
                             ),
@@ -693,7 +705,9 @@ class _LeaderboardPageState extends State<LeaderboardPage>
           IconButton(
             icon: Icon(
               _sortByScore ? Icons.sort_by_alpha : Icons.score,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.7),
             ),
             onPressed: () {
               setState(() {
@@ -706,7 +720,9 @@ class _LeaderboardPageState extends State<LeaderboardPage>
           IconButton(
             icon: Icon(
               Icons.refresh,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.7),
             ),
             onPressed: _fetchLeaderboard,
             tooltip: 'Refresh Leaderboard',

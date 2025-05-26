@@ -36,7 +36,9 @@ class _AdminDashboardState extends State<AdminDashboard>
   late TabController _eventsTabController;
   int _unreadNotificationsCount = 0;
   StreamSubscription? _notificationSubscription;
-
+  /*ValueNotifier<bool> hLoaded = ValueNotifier(false),
+      lLoaded = ValueNotifier(false),
+      eLoaded = ValueNotifier(false);*/
   @override
   void initState() {
     super.initState();
@@ -391,66 +393,46 @@ class _AdminDashboardState extends State<AdminDashboard>
     );
   }
 
+  // Replace your existing _buildMainContent (and _buildContent) with this:
+
   Widget _buildMainContent() {
+    // we build the card/container once, inside we host an IndexedStack
     return Expanded(
       child: Container(
         color: Theme.of(context).colorScheme.surface.withAlpha(128),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(
-                color: Theme.of(context).dividerTheme.color!,
-                width: 1,
-              ),
+        padding: const EdgeInsets.all(16.0),
+        child: Card(
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: Theme.of(context).dividerTheme.color!,
+              width: 1,
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: _buildContent(),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: [
+                HomeSection(
+                  managerName: _managerName /*, loaded: hLoaded.value*/,
+                ),
+                UsersSection(onShowSnackBar: _showSnackBar),
+                LeaderboardPage(/*loaded: lLoaded.value*/),
+                EngagementPage(/*loaded: eLoaded.value*/),
+                CalendarSection(onShowSnackBar: _showSnackBar),
+                EventsSection(tabController: _eventsTabController),
+                ReportsSection(onShowSnackBar: _showSnackBar),
+                ClubsSection(onShowSnackBar: _showSnackBar),
+                SettingsPage(onShowSnackBar: _showSnackBar),
+                const HelpSection(),
+              ],
             ),
           ),
         ),
       ),
     );
-  }
-
-  Widget _buildContent() {
-    switch (_selectedIndex) {
-      case 0:
-        return HomeSection(managerName: _managerName);
-      case 1:
-        return UsersSection(onShowSnackBar: _showSnackBar);
-      case 2:
-        return LeaderboardPage();
-      case 3:
-        return EngagementPage();
-      case 4:
-        return CalendarSection(onShowSnackBar: _showSnackBar);
-      // case 5:
-      //   return RequestsSection(
-      //     tabController: _tabController,
-      //     onShowSnackBar: _showSnackBar,
-      //   );
-      case 5:
-        return EventsSection(tabController: _eventsTabController);
-      case 6:
-        return ReportsSection(onShowSnackBar: _showSnackBar);
-      case 7:
-        return ClubsSection(onShowSnackBar: _showSnackBar);
-      case 8:
-        return SettingsPage(onShowSnackBar: _showSnackBar);
-      case 9:
-        return const HelpSection();
-      default:
-        return const Center(
-          child: Text(
-            'Select a section from the menu',
-            style: TextStyle(fontSize: 16),
-          ),
-        );
-    }
   }
 }
 

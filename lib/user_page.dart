@@ -205,7 +205,7 @@ class _UserInformationPageState extends State<UserInformationPage>
               end: Alignment.bottomRight,
               colors: [
                 AppTheme.primaryColor,
-                AppTheme.primaryColor.withOpacity(0.7),
+                AppTheme.primaryColor.withValues(alpha: 0.7),
               ],
             ),
           ),
@@ -230,7 +230,7 @@ class _UserInformationPageState extends State<UserInformationPage>
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -255,7 +255,7 @@ class _UserInformationPageState extends State<UserInformationPage>
                         border: Border.all(color: Colors.white, width: 4),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
+                            color: Colors.grey.withValues(alpha: 0.2),
                             spreadRadius: 2,
                             blurRadius: 8,
                             offset: const Offset(0, 2),
@@ -268,7 +268,9 @@ class _UserInformationPageState extends State<UserInformationPage>
                                     user.profilePicture!.isNotEmpty
                                 ? NetworkImage(user.profilePicture!)
                                 : null,
-                        backgroundColor: AppTheme.primaryColor.withOpacity(0.1),
+                        backgroundColor: AppTheme.primaryColor.withValues(
+                          alpha: 0.1,
+                        ),
                         child:
                             user.profilePicture == null ||
                                     user.profilePicture!.isEmpty
@@ -346,8 +348,8 @@ class _UserInformationPageState extends State<UserInformationPage>
                             decoration: BoxDecoration(
                               color:
                                   user.isSuspended
-                                      ? Colors.red.withOpacity(0.1)
-                                      : Colors.green.withOpacity(0.1),
+                                      ? Colors.red.withValues(alpha: 0.1)
+                                      : Colors.green.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -370,7 +372,9 @@ class _UserInformationPageState extends State<UserInformationPage>
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryColor.withOpacity(0.1),
+                              color: AppTheme.primaryColor.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -593,7 +597,9 @@ class _UserInformationPageState extends State<UserInformationPage>
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.primaryColor.withOpacity(0.1),
+                                color: AppTheme.primaryColor.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
@@ -767,7 +773,9 @@ class _UserInformationPageState extends State<UserInformationPage>
                                 width: 56,
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: AppTheme.primaryColor.withOpacity(0.1),
+                                  color: AppTheme.primaryColor.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Center(
@@ -898,7 +906,7 @@ class _UserInformationPageState extends State<UserInformationPage>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: statusColor.withOpacity(0.3),
+                      color: statusColor.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -911,7 +919,7 @@ class _UserInformationPageState extends State<UserInformationPage>
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.1),
+                          color: statusColor.withValues(alpha: 0.1),
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(12),
                             topRight: Radius.circular(12),
@@ -1066,7 +1074,7 @@ class _UserInformationPageState extends State<UserInformationPage>
                         borderRadius: BorderRadius.circular(12),
                         color:
                             isFromAdmin
-                                ? AppTheme.primaryColor.withOpacity(0.05)
+                                ? AppTheme.primaryColor.withValues(alpha: 0.05)
                                 : Colors.white,
                       ),
                       child: ListTile(
@@ -1076,7 +1084,7 @@ class _UserInformationPageState extends State<UserInformationPage>
                           height: 48,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppTheme.primaryColor.withOpacity(0.1),
+                            color: AppTheme.primaryColor.withValues(alpha: 0.1),
                           ),
                           child: Icon(
                             Icons.message,
@@ -1201,7 +1209,7 @@ class _UserInformationPageState extends State<UserInformationPage>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: statusColor.withOpacity(0.3),
+                      color: statusColor.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -1214,7 +1222,7 @@ class _UserInformationPageState extends State<UserInformationPage>
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.1),
+                          color: statusColor.withValues(alpha: 0.1),
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(12),
                             topRight: Radius.circular(12),
