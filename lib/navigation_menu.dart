@@ -95,17 +95,17 @@ class NavigationMenu extends StatelessWidget {
                   context,
                   showLabels,
                 ),
-                _buildNavItem(
+                /*_buildNavItem(
                   Icons.multiline_chart,
                   'Engagement',
                   3,
                   context,
                   showLabels,
-                ),
+                ),*/
                 _buildNavItem(
                   Icons.calendar_today_outlined,
                   'Calendar',
-                  4,
+                  3,
                   context,
                   showLabels,
                 ),
@@ -113,21 +113,21 @@ class NavigationMenu extends StatelessWidget {
                 _buildNavItem(
                   Icons.event_outlined,
                   'Events',
-                  5,
+                  4,
                   context,
                   showLabels,
                 ),
                 _buildNavItem(
                   Icons.content_paste_sharp,
                   'Reports',
-                  6,
+                  5,
                   context,
                   showLabels,
                 ),
                 _buildNavItem(
                   Icons.groups_outlined,
                   'Clubs',
-                  7,
+                  6,
                   context,
                   showLabels,
                 ),
@@ -135,14 +135,14 @@ class NavigationMenu extends StatelessWidget {
                 _buildNavItem(
                   Icons.settings_outlined,
                   'Settings',
-                  8,
+                  7,
                   context,
                   showLabels,
                 ), // Replaced "About" with "Settings"
                 _buildNavItem(
                   Icons.help_outline,
                   'Help',
-                  9,
+                  8,
                   context,
                   showLabels,
                 ),

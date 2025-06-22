@@ -75,7 +75,9 @@ class _ReportsSectionState extends State<ReportsSection> {
                   if (reports.isEmpty) {
                     return _buildEmptyWidget('No reports found');
                   }
-                  return _buildReportTable(context, reports);
+                  return SingleChildScrollView(
+                    child: _buildReportTable(context, reports),
+                  );
                 },
               ),
             ),
