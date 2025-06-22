@@ -13,6 +13,7 @@ class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _resetEmailController = TextEditingController();
   final _auth = FirebaseAuth.instance;
   final _firestore = FirebaseFirestore.instance;
   late AnimationController _animationController;
@@ -36,12 +37,13 @@ class _LoginScreenState extends State<LoginScreen>
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _resetEmailController.dispose();
     _animationController.dispose();
     super.dispose();
   }
 
   Future<void> signIn() async {
-    if (!mounted) return; // Check if widget is mounted before proceeding
+    if (!mounted) return;
 
     try {
       final UserCredential credential = await _auth.signInWithEmailAndPassword(
@@ -51,7 +53,6 @@ class _LoginScreenState extends State<LoginScreen>
 
       final user = credential.user;
       if (user != null && mounted) {
-        // Check mounted again after async operation
         final managerDoc =
             await _firestore
                 .collection('appManagers')
@@ -80,7 +81,6 @@ class _LoginScreenState extends State<LoginScreen>
       }
     } catch (e) {
       if (mounted) {
-        // Check mounted before showing snackbar
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -94,6 +94,75 @@ class _LoginScreenState extends State<LoginScreen>
         );
       }
     }
+  }
+
+  Future<void> _resetPassword() async {
+    if (!mounted) return;
+
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: Text('Reset Password'),
+            content: TextField(
+              controller: _resetEmailController,
+              decoration: InputDecoration(
+                labelText: 'Enter your email',
+                prefixIcon: Icon(Icons.email, color: AppTheme.primaryColor),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              keyboardType: TextInputType.emailAddress,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  try {
+                    await _auth.sendPasswordResetEmail(
+                      email: _resetEmailController.text.trim(),
+                    );
+                    if (mounted) {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Password reset email sent. Check your inbox.',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          backgroundColor: AppTheme.primaryColor,
+                          behavior: SnackBarBehavior.floating,
+                          margin: EdgeInsets.all(16),
+                        ),
+                      );
+                      _resetEmailController.clear();
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Failed to send reset email: $e',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          backgroundColor: Colors.red,
+                          behavior: SnackBarBehavior.floating,
+                          margin: EdgeInsets.all(16),
+                        ),
+                      );
+                    }
+                  }
+                },
+                child: Text('Send'),
+              ),
+            ],
+          ),
+    );
   }
 
   @override
@@ -198,22 +267,7 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                   const SizedBox(height: 20),
                   TextButton(
-                    onPressed: () {
-                      if (mounted) {
-                        // Check mounted before showing snackbar
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Forgot Password feature not implemented yet.',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                            backgroundColor: AppTheme.primaryColor,
-                            behavior: SnackBarBehavior.floating,
-                            margin: EdgeInsets.all(16),
-                          ),
-                        );
-                      }
-                    },
+                    onPressed: _resetPassword,
                     child: Text(
                       'Forgot Password?',
                       style: TextStyle(color: Colors.white70, fontSize: 14),
